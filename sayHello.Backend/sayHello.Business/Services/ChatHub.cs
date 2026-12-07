@@ -33,6 +33,14 @@ namespace sayHello.Business.Services
             if (string.IsNullOrEmpty(chatRoom) || dto == null)
                 throw new ArgumentException("Invalid chatRoom or messageDto.");
 
+            if (dto.GroupId.HasValue)
+            {
+                var isMember = await _context.GroupMembers
+                    .AnyAsync(gm => gm.GroupId == dto.GroupId.Value && gm.UserId == dto.SenderId);
+                if (!isMember)
+                    throw new HubException("You are not a member of this group.");
+            }
+
             try
             {
                 var message = await _MessageService.AddMessageAsync(dto);

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useAddGroupMember } from "../components/Groups/hooks/useGroupMember";
 import { useChat } from "./UserContext";
 
@@ -10,6 +10,12 @@ export function GroupProvider({ children }) {
   const [updateGroupMembers, setUpdateGroupMembers] = useState(false);
   const [GroupJoinedOrLeft, setGroupJoinedOrLeft] = useState(false);
   const { mutate } = useAddGroupMember();
+
+  useEffect(() => {
+    setMemberInGroup([user?.userId]);
+    setUpdateGroupMembers(false);
+    setGroupJoinedOrLeft(false);
+  }, [user?.userId]);
 
   const addGroupMember = (userId) => {
     setMemberInGroup((prev) => 

@@ -20,12 +20,23 @@ export function ChatProvider({ children }) {
     removePreventedUser
   } = useMessageBlocking();
 
+  const resetChatState = () => {
+    setInChat(null);
+    setShowUsers(false);
+    setUsersToShow([]);
+    setShowChatPartnerOperations(false);
+    setUpdatedPartnerOperations("");
+    setRefetchChats(false);
+  };
+
   const login = (userInfo) => {
+    resetChatState();
     setStoredUser(userInfo);
     setUser(userInfo);
   };
 
   const logout = () => {
+    resetChatState();
     removeStoredUser();
     setUser(null);
   };
