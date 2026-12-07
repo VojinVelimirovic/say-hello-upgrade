@@ -51,6 +51,9 @@ public class GroupMemberController : BaseController
     public async Task<ActionResult<GroupDetailsMemberDto>> CreateGroupMember(
         [FromForm] CreateGroupMemberDto newGroupMemberDto)
     {
+        var alreadyMember = await _context.GroupMembers.AnyAsync(gm => gm.GroupId == newGroupMemberDto.groupId && gm.UserId == newGroupMemberDto.userId);
+        if (alreadyMember)
+            return Conflict(new { message = "User is already a member of this group." });
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {

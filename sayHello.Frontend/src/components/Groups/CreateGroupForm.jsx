@@ -51,7 +51,7 @@ function CreateGroupForm({onClose ,groupInfo}) {
       }
     })
     }else{
-      SaveGroupMembers(groupId);
+      SaveGroupMembers(groupId, groupMembers.map((m) => m.userId));
       setGroupJoinedOrLeft(true);
       setUpdateGroupMembers(true)
       onClose?.();

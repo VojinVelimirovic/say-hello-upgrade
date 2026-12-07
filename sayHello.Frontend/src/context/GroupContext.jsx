@@ -27,10 +27,12 @@ export function GroupProvider({ children }) {
     setMemberInGroup((prev) => prev.filter((memberId) => memberId !== userId));
   };
 
-  const SaveGroupMembers = async (groupId) => {
+  const SaveGroupMembers = async (groupId, existingIds = []) => {
+    const membersToSave = MemberInGroup.filter((id) => !existingIds.includes(id));
+    setMemberInGroup([user?.userId]);
     try {
       await Promise.all(
-        MemberInGroup.map((userId) =>
+        membersToSave.map((userId) =>
           mutate({ groupId, userId }, {
             onSuccess: (data) => {
               console.log("groupMember", data);
