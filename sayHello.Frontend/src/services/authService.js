@@ -52,6 +52,10 @@ const login = async (email, password) => {
   });
 
   if (!response.ok) {
+    if (response.status === 403) {
+      const body = await response.json().catch(() => null);
+      throw new Error(body?.message ?? "Email not confirmed");
+    }
     throw new Error('Login failed');
   }
 

@@ -37,6 +37,9 @@ public class AuthService
         if (user == null)
             return (null, null ,null);
 
+        if (!user.EmailConfirmed)
+            throw new InvalidOperationException("EMAIL_NOT_CONFIRMED");
+
         var accessToken = GenerateJwtToken(user);
         var refreshToken = GenerateRefreshToken();
        

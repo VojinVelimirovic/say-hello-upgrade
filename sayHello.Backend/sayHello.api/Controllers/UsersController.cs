@@ -94,18 +94,8 @@ public class UsersController : BaseController
             }
 
             _logger.LogInformation("User created successfully");
-            
-            EmailService _emailSender = new EmailService();
-            string token = Guid.NewGuid().ToString(); 
-            string confirmationLink = $"http://localhost:5173/dashboard/{result.Username}";
 
-
-            if (string.IsNullOrEmpty(token))
-            {
-                return BadRequest("Invalid confirmation link.");
-            }
-
-            _emailSender.SendConfirmationEmail(result.Email, confirmationLink);
+            await SendVerificationEmailAsync(result.Email);
 
             return Ok(new
             {
@@ -251,6 +241,35 @@ public class UsersController : BaseController
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<bool>> UserExistsAsync([FromRoute] int id)
         => await HandleResponse(()=>_userService.UserExistsAsync(id), "User Founded  successfully");
-    
-    
+
+    private async Task SendVerificationEmailAsync(string email)
+    {
+        var token = await _userService.CreateEmailConfirmationTokenAsync(email);
+        if (token == null) return;
+
+        var config = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+        var baseUrl = config["FrontendUrl"] ?? "http://localhost:5174";
+        var link = $"{baseUrl}/confirm-email?token={Uri.EscapeDataString(token)}";
+
+        await new EmailService().SendConfirmationEmail(email, link);
+    }
+
+    [HttpPost("send-confirmation", Name = "SendConfirmation")]
+    [AllowAnonymous]
+    public async Task<IActionResult> SendConfirmation([FromQuery] string email)
+    {
+        await SendVerificationEmailAsync(email);
+        return Ok("Confirmation email sent!");
+    }
+
+    [HttpPost("confirm-email", Name = "ConfirmEmail")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ConfirmEmail([FromQuery] string token)
+    {
+        var ok = await _userService.ConfirmEmailAsync(token);
+        return ok
+            ? Ok(new { message = "Email confirmed." })
+            : BadRequest(new { message = "Invalid or expired link." });
+    }
+
 }

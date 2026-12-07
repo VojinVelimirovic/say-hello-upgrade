@@ -7,6 +7,7 @@ import VerifyEmail from "./pages/VerifyEmail";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "react-hot-toast";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ConfirmEmail from "./pages/ConfirmEmail";
 
 function App() {
   return (
@@ -27,6 +28,7 @@ function App() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="*" element={<PageNotFound />} />
+          <Route path="/confirm-email" element={<ConfirmEmail />} />
         </Routes>
       </BrowserRouter>
       <Toaster

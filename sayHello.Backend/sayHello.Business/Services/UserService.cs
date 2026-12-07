@@ -8,6 +8,7 @@ using sayHello.DataAccess;
 using sayHello.DTOs.User;
 using sayHello.Entities;
 using sayHello.Validation;
+using System.Security.Cryptography;
 
 namespace sayHello.Business
 {
@@ -30,6 +31,32 @@ namespace sayHello.Business
             _dbSet = context.Set<User>();
             _mapper = mapper;
             _logger = logger;
+        }
+
+        public async Task<string?> CreateEmailConfirmationTokenAsync(string email)
+        {
+            var user = await _dbSet.AsTracking().FirstOrDefaultAsync(u => u.Email == email && !u.EmailConfirmed);
+            if (user == null) return null;
+
+            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            user.EmailConfirmationToken = token;
+            user.EmailConfirmationTokenExpiry = DateTime.UtcNow.AddHours(24);
+            await _context.SaveChangesAsync();
+            return token;
+        }
+
+        public async Task<bool> ConfirmEmailAsync(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token)) return false;
+
+            var user = await _dbSet.AsTracking().FirstOrDefaultAsync(u => u.EmailConfirmationToken == token);
+            if (user == null || user.EmailConfirmationTokenExpiry < DateTime.UtcNow) return false;
+
+            user.EmailConfirmed = true;
+            user.EmailConfirmationToken = null;
+            user.EmailConfirmationTokenExpiry = null;
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<UserDetailsDto> AddUserAsync(CreateUserDto createUserDto)

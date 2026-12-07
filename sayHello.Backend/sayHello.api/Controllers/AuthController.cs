@@ -25,17 +25,24 @@ public class AuthController :ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<TokenResponseDto>> Login([FromBody] AuthRequestDto request)
     {
-        var (accessToken, refreshToken ,user) = await _authService.AuthenticateAsync(request);
-        
-        if (accessToken == null)
-            return Unauthorized();
-
-        return Ok(new TokenResponseDto
+        try
         {
-            AccessToken = accessToken,
-            RefreshToken = refreshToken,
-            user = user
-        });
+            var (accessToken, refreshToken, user) = await _authService.AuthenticateAsync(request);
+
+            if (accessToken == null)
+                return Unauthorized();
+
+            return Ok(new TokenResponseDto
+            {
+                AccessToken = accessToken,
+                RefreshToken = refreshToken,
+                user = user
+            });
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "EMAIL_NOT_CONFIRMED")
+        {
+            return StatusCode(403, new { message = "Please confirm your email address before logging in." });
+        }
     }
 
     [HttpPost("refresh")]

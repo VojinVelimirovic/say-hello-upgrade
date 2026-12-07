@@ -15,7 +15,12 @@ public class EmailService
         var emailPassword = _configuration.GetSection("Password").Value;
         var smtpServer = _configuration.GetSection("Host").Value;
         var smtpPort = int.Parse(_configuration.GetSection("Port").Value);
-        
+        if (string.IsNullOrWhiteSpace(emailFrom) || string.IsNullOrWhiteSpace(emailPassword))
+        {
+            Console.WriteLine($"[DEV] SMTP not configured. Link for {recipientEmail}: {confirmationLink}");
+            return;
+        }
+
         try
         {
             string emailBody = !restorePassword?$@"

@@ -18,7 +18,7 @@ export function useAuth() {
     },
     onError: (err) => {
       console.error("Login error:", err);
-      toast.error("Invalid credentials");
+      toast.error(err.message === "Login failed" ? "Invalid credentials" : err.message);
     },
   });
 
