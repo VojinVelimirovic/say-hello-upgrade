@@ -19,27 +19,28 @@ const getStoredTokens = () => ({
 
 
 const doRefresh = async () => {
-  try {
-    const { refreshToken } = getStoredTokens();
-    if (!refreshToken) throw new Error('No refresh token available');
+  const { refreshToken } = getStoredTokens();
+  if (!refreshToken) throw new Error('No refresh token available');
 
-    const response = await fetch(`${API_URL}/Auth/refresh`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ refreshToken }),
-    });
+  // A network error (server down) is thrown as is and the tokens are kept,
+  // so the session survives a backend restart.
+  const response = await fetch(`${API_URL}/Auth/refresh`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ refreshToken }),
+  });
 
-    if (!response.ok) throw new Error('Failed to refresh token');
-
-    const data = await response.json();
-    storeTokens(data.accessToken, data.refreshToken);
-    return data.accessToken;
-  } catch (error) {
-    removeTokens();
-    throw error;
+  if (!response.ok) {
+    // Only an answer from the server that the refresh token is invalid ends the session.
+    if (response.status === 400 || response.status === 401) removeTokens();
+    throw new Error('Failed to refresh token');
   }
+
+  const data = await response.json();
+  storeTokens(data.accessToken, data.refreshToken);
+  return data.accessToken;
 };
 
 let refreshPromise = null;
