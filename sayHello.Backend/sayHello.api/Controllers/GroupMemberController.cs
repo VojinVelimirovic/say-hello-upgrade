@@ -8,6 +8,9 @@ using sayHello.api.Controllers.Base;
 using sayHello.Business;
 using sayHello.DataAccess;
 using sayHello.DTOs.Group;
+using Microsoft.AspNetCore.SignalR;
+using sayHello.Business.Services;
+using System.Security.Claims;
 
 namespace sayHello.api.Controllers;
 
@@ -17,13 +20,15 @@ public class GroupMemberController : BaseController
 {
     private readonly GroupMemberService _GroupMemberService;
     private readonly AppDbContext _context;
+    private readonly IHubContext<ChatHub> _hub;
 
     public GroupMemberController(GroupMemberService GroupMemberService,
-        ILogger<GroupMemberController> logger ,AppDbContext context)
-        : base(logger)
+    ILogger<GroupMemberController> logger, AppDbContext context, IHubContext<ChatHub> hub)
+    : base(logger)
     {
         _GroupMemberService = GroupMemberService;
         _context = context;
+        _hub = hub;
     }
 
     [HttpGet("all", Name = "GetAllGroupMember")]
@@ -49,15 +54,17 @@ public class GroupMemberController : BaseController
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<GroupDetailsMemberDto>> CreateGroupMember(
-        [FromForm] CreateGroupMemberDto newGroupMemberDto)
+    [FromForm] CreateGroupMemberDto newGroupMemberDto)
     {
         var alreadyMember = await _context.GroupMembers.AnyAsync(gm => gm.GroupId == newGroupMemberDto.groupId && gm.UserId == newGroupMemberDto.userId);
         if (alreadyMember)
             return Conflict(new { message = "User is already a member of this group." });
+
+        ActionResult<GroupDetailsMemberDto> groupMember;
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
-            var groupMember = await HandleResponse(() => _GroupMemberService.AddGroupMemberAsync(newGroupMemberDto));
+            groupMember = await HandleResponse(() => _GroupMemberService.AddGroupMemberAsync(newGroupMemberDto));
 
             var user = await _context.Users.FirstOrDefaultAsync(us => us.UserId == newGroupMemberDto.userId);
             if (user != null)
@@ -68,12 +75,38 @@ public class GroupMemberController : BaseController
             }
 
             await transaction.CommitAsync();
-            return groupMember;
         }
         catch
         {
             await transaction.RollbackAsync();
             throw;
+        }
+
+        await NotifyAddedToGroupAsync(newGroupMemberDto);
+        return groupMember;
+    }
+
+    // The member is already saved at this point, so a failed notification must only be
+    // logged. If it were thrown, the client would see an error for a request that succeeded.
+    private async Task NotifyAddedToGroupAsync(CreateGroupMemberDto dto)
+    {
+        try
+        {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (currentUserId == dto.userId.ToString())
+                return; // the group creator adds themselves and needs no notification
+
+            var groupName = await _context.Groups
+                .Where(g => g.GroupId == dto.groupId)
+                .Select(g => g.Name)
+                .FirstOrDefaultAsync();
+
+            await _hub.Clients.User(dto.userId.ToString())
+                .SendAsync("AddedToGroupNotification", new { groupId = dto.groupId, groupName });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to send AddedToGroupNotification");
         }
     }
 

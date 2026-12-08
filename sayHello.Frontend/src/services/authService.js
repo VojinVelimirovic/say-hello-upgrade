@@ -18,7 +18,7 @@ const getStoredTokens = () => ({
 });
 
 
-const refreshAccessToken = async () => {
+const doRefresh = async () => {
   try {
     const { refreshToken } = getStoredTokens();
     if (!refreshToken) throw new Error('No refresh token available');
@@ -39,6 +39,38 @@ const refreshAccessToken = async () => {
   } catch (error) {
     removeTokens();
     throw error;
+  }
+};
+
+let refreshPromise = null;
+
+// Several callers (API client, chat hub, notifications) can need a new token at the same
+// time. The refresh token is single-use, so they must share one refresh request.
+const refreshAccessToken = () => {
+  if (!refreshPromise) {
+    refreshPromise = doRefresh().finally(() => {
+      refreshPromise = null;
+    });
+  }
+  return refreshPromise;
+};
+
+const getValidAccessToken = async () => {
+  const { accessToken } = getStoredTokens();
+  if (accessToken) {
+    try {
+      const payload = JSON.parse(
+        atob(accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))
+      );
+      if (payload.exp * 1000 > Date.now() + 10000) return accessToken;
+    } catch {
+      // unreadable token: fall through and try to refresh
+    }
+  }
+  try {
+    return await refreshAccessToken();
+  } catch {
+    return "";
   }
 };
 
@@ -81,4 +113,4 @@ const logout = async () => {
   }
 };
 
-export { login, logout, getStoredTokens, refreshAccessToken };
+export { login, logout, getStoredTokens, refreshAccessToken, getValidAccessToken };

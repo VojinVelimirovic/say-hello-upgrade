@@ -8,11 +8,13 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Toaster } from "react-hot-toast";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ConfirmEmail from "./pages/ConfirmEmail";
+import NotificationListener from "./components/NotificationListener";
 
 function App() {
   return (
     <>
       <ReactQueryDevtools initialIsOpen={true} />
+      <NotificationListener />
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Navigate to="/login" />} />

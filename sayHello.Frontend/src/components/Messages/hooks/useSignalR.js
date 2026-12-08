@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import { useAllMessagesInChatRoom } from "./useAllMessagesInChatRoom";
 import { useChat } from "../../../context/UserContext";
+import { getValidAccessToken } from "../../../services/authService";
 
 function addUniqueMessages(existingMessages, newMessages) {
   const existingIds = new Set(existingMessages.map((msg) => msg.messageId));
@@ -57,7 +58,7 @@ export function useSignalR(chatRoom, receiverId) {
         );
 
         const conn = new HubConnectionBuilder()
-          .withUrl("https://localhost:7201/chathub")
+          .withUrl("https://localhost:7201/chathub", { accessTokenFactory: getValidAccessToken })
           .withAutomaticReconnect()
           .configureLogging(LogLevel.Information)
           .build();
