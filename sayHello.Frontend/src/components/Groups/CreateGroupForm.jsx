@@ -113,6 +113,11 @@ function CreateGroupForm({onClose ,groupInfo}) {
         errors={errors} 
         register={register} 
         FieldName="GroupName" 
+        rules={{
+          required: "Group name is required.",
+          minLength: { value: 3, message: "Group name must be at least 3 characters." },
+          maxLength: { value: 50, message: "Group name must be at most 50 characters." },
+        }}
       />
     </div>
 
