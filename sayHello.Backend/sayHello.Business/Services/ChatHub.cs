@@ -72,10 +72,28 @@ namespace sayHello.Business.Services
 
             try
             {
+                var senderName = await _context.Users
+    .Where(u => u.UserId == senderId)
+    .Select(u => u.Username)
+    .FirstOrDefaultAsync();
+
                 var safeDto = dto with { SenderId = senderId };
                 var message = await _MessageService.AddMessageAsync(safeDto);
-                await Clients.Group(chatRoom).SendAsync("ReceiveMessage", message);
-                await NotifyRecipientsAsync(senderId, safeDto);
+
+                // The stored message has no sender name, but group chats show it for live messages.
+                await Clients.Group(chatRoom).SendAsync("ReceiveMessage", new
+                {
+                    message.MessageId,
+                    message.Content,
+                    message.SendDT,
+                    message.ReadDT,
+                    message.ReadStatus,
+                    message.SenderId,
+                    message.ReceiverId,
+                    message.GroupId,
+                    SenderName = senderName
+                });
+                await NotifyRecipientsAsync(senderId, senderName, safeDto);
                 return message;
             }
             catch (Exception ex)
@@ -86,14 +104,10 @@ namespace sayHello.Business.Services
         }
 
         // Best effort: a failed notification must never fail the message itself.
-        private async Task NotifyRecipientsAsync(int senderId, CreateMessageDto dto)
+        private async Task NotifyRecipientsAsync(int senderId, string? senderName, CreateMessageDto dto)
         {
             try
             {
-                var senderName = await _context.Users
-                    .Where(u => u.UserId == senderId)
-                    .Select(u => u.Username)
-                    .FirstOrDefaultAsync();
 
                 if (dto.GroupId.HasValue)
                 {
