@@ -1,4 +1,6 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import toast from "react-hot-toast";
+import { SESSION_EXPIRED_EVENT } from '../services/authService';
 import { getStoredUser, setStoredUser, removeStoredUser } from '../utils/storage';
 import { useMessageBlocking } from '../components/Messages/hooks/useMessageBlocking';
 
@@ -41,6 +43,16 @@ export function ChatProvider({ children }) {
     removeStoredUser();
     setUser(null);
   };
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      if (!getStoredUser()) return; // nobody is logged in, nothing to end
+      logout();
+      toast.error("Your session has expired. Please log in again.");
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, []);
 
   function setUserInChat(value) {
     if (value.chatPartnerId && value.chatPartnerName && value.chatPartnerImage) {

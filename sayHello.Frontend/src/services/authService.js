@@ -114,4 +114,10 @@ const logout = async () => {
   }
 };
 
-export { login, logout, getStoredTokens, refreshAccessToken, getValidAccessToken };
+const SESSION_EXPIRED_EVENT = "session-expired";
+
+const notifySessionExpired = () => {
+  window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+};
+
+export { login, logout, getStoredTokens, refreshAccessToken, getValidAccessToken, SESSION_EXPIRED_EVENT, notifySessionExpired };

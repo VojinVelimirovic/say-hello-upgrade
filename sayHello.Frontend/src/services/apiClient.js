@@ -1,4 +1,4 @@
-import { getStoredTokens, refreshAccessToken } from "./authService";
+import { getStoredTokens, refreshAccessToken, notifySessionExpired } from "./authService";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -9,43 +9,39 @@ const API_URL = import.meta.env.VITE_API_URL;
  * @returns {Promise<Response>} - Fetch response
  */
 export const apiClient = async (endpoint, options = {}) => {
-  // Get the current access token
   const { accessToken } = getStoredTokens();
 
-  // If we have an access token, add it to the headers
   if (accessToken) {
     options.headers = {
       ...options.headers,
       Authorization: `Bearer ${accessToken}`,
     };
   }
-  try {
-    // Make the initial API call
-    const response = await fetch(`${API_URL}/${endpoint}`, options);
 
-    // If we get a 401 (Unauthorized) and we have an access token,
-    // it means our token has expired. Try to refresh it.
-    if (response.status === 401 && accessToken) {
-      try {
-        // Get a new access token
-        const newAccessToken = await refreshAccessToken();
+  const response = await fetch(`${API_URL}/${endpoint}`, options);
 
-        // Update the Authorization header with the new token
-        options.headers = {
-          ...options.headers,
-          Authorization: `Bearer ${newAccessToken}`,
-        };
+  if (response.status !== 401) return response;
 
-        // Retry the original request with the new token
-        return fetch(`${API_URL}/${endpoint}`, options);
-      } catch (refreshError) {
-        // If refresh fails, the user needs to login again
-        throw new Error("Session expired. Please login again.");
-      }
-    }
-
+  // 401 without any token: the tokens are gone, so the session is over.
+  if (!accessToken) {
+    notifySessionExpired();
     return response;
-  } catch (error) {
-    throw error;
+  }
+
+  // The access token has expired. Try to get a new one.
+  try {
+    const newAccessToken = await refreshAccessToken();
+
+    options.headers = {
+      ...options.headers,
+      Authorization: `Bearer ${newAccessToken}`,
+    };
+
+    return fetch(`${API_URL}/${endpoint}`, options);
+  } catch (refreshError) {
+    // The refresh removes the tokens only when the server rejected the refresh token.
+    // If the server was simply unreachable, the tokens stay and the session continues.
+    if (!getStoredTokens().refreshToken) notifySessionExpired();
+    throw new Error("Session expired. Please login again.");
   }
 };
