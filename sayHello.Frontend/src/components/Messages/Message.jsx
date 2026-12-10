@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useSignalR } from "./hooks/useSignalR";
 import MessageHeader from "./MessageHeader";
 import OptionsMessages from "./OptionsMessages";
@@ -10,6 +10,25 @@ import { useChat } from "../../context/UserContext";
 function Message({ chatRoom }) {
   const { user,userInChat}=useChat();
   const { messages, error, sendMessage } = useSignalR( chatRoom, user?.userId);
+  const listRef = useRef(null);
+  const stickToBottom = useRef(true);
+  const prevCount = useRef(0);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const last = messages[messages.length - 1];
+    if (prevCount.current === 0 || stickToBottom.current || last?.senderId === user?.userId) {
+      list.scrollTop = list.scrollHeight;
+      stickToBottom.current = true;
+    }
+    prevCount.current = messages.length;
+  }, [messages, user?.userId]);
+
+  const handleScroll = (e) => {
+    const el = e.currentTarget;
+    stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  };
   const {type :receiver ,from } =userInChat;
   const IsReceiver=(msg)=>(msg.senderId === user?.userId) ;
   if (error) {
@@ -23,7 +42,7 @@ function Message({ chatRoom }) {
       <MessageHeader receiver={receiver} />
       {
       <>
-      <div className="flex-grow overflow-y-auto h-[490px] relative">
+      <div ref={listRef} onScroll={handleScroll} className="flex-grow overflow-y-auto h-[490px] relative">
         {messages.length > 0
           ? messages.map((msg) => (
               <div key={msg.messageId} className={`flex ${IsReceiver(msg)? "justify-end" : "justify-start"} text-center`}>
