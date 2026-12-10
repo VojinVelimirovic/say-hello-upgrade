@@ -6,7 +6,8 @@ const ChatContext = createContext();
 
 export function ChatProvider({ children }) {
   const [userInChat, setInChat] = useState(null);
-  const [showUsers, setShowUsers] = useState(false);
+  const [activeView, setActiveView] = useState("chats");
+  const showUsers = activeView !== "chats";
   const [user, setUser] = useState(getStoredUser());
   const [refetchChats, setRefetchChats] = useState(false);
   const [showChatPartnerOperations, setShowChatPartnerOperations] = useState(false);
@@ -22,7 +23,7 @@ export function ChatProvider({ children }) {
 
   const resetChatState = () => {
     setInChat(null);
-    setShowUsers(false);
+    setActiveView("chats");
     setUsersToShow([]);
     setShowChatPartnerOperations(false);
     setUpdatedPartnerOperations("");
@@ -92,7 +93,8 @@ export function ChatProvider({ children }) {
       login,
       logout,
       showUsers,
-      setShowUsers,
+      activeView,
+      setActiveView,
       userInChat,
       setUserInChat,
       refetchChats,

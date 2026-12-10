@@ -11,24 +11,15 @@ import { useAllGroups, useGroupsCount } from "../Groups/hooks/useGroups";
 import { useGroup } from "../../context/GroupContext";
 
 function QuickActions() {
-  const { user, updatedPartnerOperations, setShowUsers, setUsersToShow } = useChat();
+  const { user, updatedPartnerOperations, activeView, setActiveView, setUsersToShow } = useChat();
   const { GroupJoinedOrLeft } = useGroup();
   const { ArchivedUser, ArchivedUsersCount } = useArchivedUserCount();
   const { BlockedUser, BlockedUsersCount } = useBlockedUserCount();
   const { Group, GroupsCount } = useGroupsCount();
-  
-  
-  const { 
-    mutate: getAllArchivedUsers, 
-  } = useAllArchivedUsers();
-  
-  const { 
-    mutate: getAllBlockedUsers, 
-  } = useAllBlockedUsers();
-  
-  const { 
-    mutate: getAllGroups, 
-  } = useAllGroups();
+
+  const { mutate: getAllArchivedUsers } = useAllArchivedUsers();
+  const { mutate: getAllBlockedUsers } = useAllBlockedUsers();
+  const { mutate: getAllGroups } = useAllGroups();
 
   useEffect(() => {
     if (user?.userId) {
@@ -36,55 +27,54 @@ function QuickActions() {
       BlockedUser(user.userId);
       Group(user.userId);
     }
-  }, [ArchivedUser, BlockedUser, Group, user?.userId ,updatedPartnerOperations, GroupJoinedOrLeft]);
+  }, [ArchivedUser, BlockedUser, Group, user?.userId, updatedPartnerOperations, GroupJoinedOrLeft]);
 
-  useEffect(() => {
-    handleUsersToShow(updatedPartnerOperations === "BlockedUsers" ?"BlockedUsers" :"ArchivedUsers");
-    handleUsersToShow("AllGroups");
-  }, [updatedPartnerOperations, GroupJoinedOrLeft]);
-
-  const handleUsersToShow = (UsersType) => {
-    if (UsersType === "ArchivedUsers" ) {
-      getAllArchivedUsers(user.userId ,{
-        onSuccess:(data)=>{
-          setUsersToShow(data);
-          setShowUsers(prev => !prev);
-        }});
-    }
-    else if (UsersType === "BlockedUsers") {
-      getAllBlockedUsers(user.userId,{
-        onSuccess:(data)=>{
-      setUsersToShow(data);
-      setShowUsers(prev => !prev);
-    }});
-    }
-    else if (UsersType === "AllGroups") {
-      getAllGroups(user.userId,{
-        onSuccess:(data)=>{
-      const mappedGroups = data.map((group) => ({
-        username: group.chatPartnerName,
-        profilePictureUrl: group.chatPartnerImage,
-        userId: group.chatPartnerId,
-      }));
-      setUsersToShow(mappedGroups);
-      setShowUsers(prev => !prev);
-    }});
-    }
-    else if (UsersType === "allPreviousChats") {
-      setShowUsers(false);
+  const loadView = (view) => {
+    if (view === "archived") {
+      getAllArchivedUsers(user.userId, { onSuccess: (data) => setUsersToShow(data) });
+    } else if (view === "blocked") {
+      getAllBlockedUsers(user.userId, { onSuccess: (data) => setUsersToShow(data) });
+    } else if (view === "groups") {
+      getAllGroups(user.userId, {
+        onSuccess: (data) =>
+          setUsersToShow(
+            data.map((group) => ({
+              username: group.chatPartnerName,
+              profilePictureUrl: group.chatPartnerImage,
+              userId: group.chatPartnerId,
+            }))
+          ),
+      });
     }
   };
+
+  // After an archive/block/group change, refresh the list that is currently open.
+  useEffect(() => {
+    loadView(activeView);
+  }, [updatedPartnerOperations, GroupJoinedOrLeft]);
+
+  const handleViewClick = (view) => {
+    if (view === "chats" || view === activeView) {
+      setActiveView("chats");
+      return;
+    }
+    setUsersToShow([]);
+    setActiveView(view);
+    loadView(view);
+  };
+
+  const iconClass = (view) => `${StyledIcon} ${activeView === view ? "text-purple" : ""}`;
 
   return (
     <div className={StyledContainer}>
       <BiSolidMessageSquareDots
-        className={StyledIcon}
-        onClick={() => handleUsersToShow("allPreviousChats")}
+        className={iconClass("chats")}
+        onClick={() => handleViewClick("chats")}
       />
       <div className="relative">
         <FaArchive
-          onClick={() => handleUsersToShow("ArchivedUsers")}
-          className={`${StyledIcon} ${ArchivedUsersCount > 0 ? "text-purple" : ""}`}
+          onClick={() => handleViewClick("archived")}
+          className={iconClass("archived")}
         />
         {ArchivedUsersCount > 0 && (
           <span className={StyledCount}>{ArchivedUsersCount}</span>
@@ -92,17 +82,17 @@ function QuickActions() {
       </div>
       <div className="relative">
         <MdBlockFlipped
-          onClick={() => handleUsersToShow("BlockedUsers")}
-          className={`${StyledIcon} ${BlockedUsersCount > 0 ? "text-purple" : ""}`}
+          onClick={() => handleViewClick("blocked")}
+          className={iconClass("blocked")}
         />
         {BlockedUsersCount > 0 && (
           <span className={StyledCount}>{BlockedUsersCount}</span>
         )}
       </div>
       <div className="relative">
-        <FaUsers 
-          onClick={() => handleUsersToShow("AllGroups")} 
-          className={`${StyledIcon} ${GroupsCount > 0 ? "text-purple" : ""}`}
+        <FaUsers
+          onClick={() => handleViewClick("groups")}
+          className={iconClass("groups")}
         />
         {GroupsCount > 0 && (
           <span className={StyledCount}>{GroupsCount}</span>

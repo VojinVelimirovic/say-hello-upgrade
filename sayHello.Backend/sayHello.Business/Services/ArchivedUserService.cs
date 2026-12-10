@@ -71,9 +71,6 @@ namespace sayHello.Business
                 .SelectMany(u => u.ArchivedUsers.Select(a => a.Archived_User))
                 .ToListAsync();
 
-            if (!archivedUsers.Any())
-                return null;
-
             return _mapper.Map<IEnumerable<UserDetailsDto>>(archivedUsers);
         }
             

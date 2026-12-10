@@ -66,9 +66,6 @@ namespace sayHello.Business
                 .SelectMany(u => u.BlockedUsers.Select(a => a.BlockedByUser))
                 .ToListAsync();
 
-            if (!blockedByUsers.Any())
-                throw new KeyNotFoundException($"No users found who blocked user with ID {userId}.");
-
             return _mapper.Map<IEnumerable<UserDetailsDto>>(blockedByUsers);
         }
         

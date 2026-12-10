@@ -10,7 +10,7 @@ import LoadingChattingCards from '../../ui/LoadingChatingCards';
 import { useGroup } from '../../context/GroupContext';
 
 export function Connections() {
-  const { user, showUsers, refetchChats, updatedPartnerOperations, usersToShow } = useChat();
+  const { user, showUsers, activeView, refetchChats, updatedPartnerOperations, usersToShow } = useChat();
   const { mutate, isLoading, error, AllUsers: AllUsersBySenderId } = useAllUsersBySenderId();
   const {GroupJoinedOrLeft} =useGroup();
   const [filteredUsers, setFilteredUsers] = useState(AllUsersBySenderId); 
@@ -48,18 +48,28 @@ export function Connections() {
 
       {isLoading && <LoadingChattingCards/>}
       {error && <p>Error fetching messages: {error.message}</p>}
+      {showUsers && filteredUsers?.length === 0 && (
+        <p className="text-center text-lightText mt-10">{EMPTY_MESSAGES[activeView]}</p>
+      )}
 
       <div className="flex-grow overflow-y-auto h-[450px] relative mb-10">
         {filteredUsers?.map((user) =>
           showUsers ? (
             <AddFriendCard key={user.userId} user={user} />
           ) : (
-            <FriendChatCard key={user.receiverId} chatInfo={user} />
+            <FriendChatCard key={user.chatPartnerId} chatInfo={user} />
           )
         )}
       </div>
     </div>
   );
 }
+
+const EMPTY_MESSAGES = {
+  archived: "No archived chats.",
+  blocked: "No blocked users.",
+  groups: "You are not in any groups yet.",
+  allUsers: "No users found.",
+};
 
 export default Connections;

@@ -4,13 +4,17 @@ import { useChat } from '../../context/UserContext';
 import AddIcon from '../../ui/AddIcon';
 
 function AddFriend() {
-  const { showUsers, setShowUsers ,setUsersToShow} = useChat();
+  const { showUsers, activeView, setActiveView, setUsersToShow } = useChat();
   const { mutate, AllUsers } = useAllUsers();
 
   const handleClick = () => {
+    if (activeView === "allUsers") {
+      setActiveView("chats");
+      return;
+    }
     mutate();
     setUsersToShow(AllUsers);
-    setShowUsers(pre=>!pre);
+    setActiveView("allUsers");
   };
 
   return (
