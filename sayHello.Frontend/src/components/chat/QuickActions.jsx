@@ -68,11 +68,13 @@ function QuickActions() {
   return (
     <div className={StyledContainer}>
       <BiSolidMessageSquareDots
+        title="Chats" 
         className={iconClass("chats")}
         onClick={() => handleViewClick("chats")}
       />
       <div className="relative">
         <FaArchive
+          title="Archived chats"
           onClick={() => handleViewClick("archived")}
           className={iconClass("archived")}
         />
@@ -82,6 +84,7 @@ function QuickActions() {
       </div>
       <div className="relative">
         <MdBlockFlipped
+          title="Blocked users"
           onClick={() => handleViewClick("blocked")}
           className={iconClass("blocked")}
         />
@@ -91,6 +94,7 @@ function QuickActions() {
       </div>
       <div className="relative">
         <FaUsers
+          title="Groups"
           onClick={() => handleViewClick("groups")}
           className={iconClass("groups")}
         />

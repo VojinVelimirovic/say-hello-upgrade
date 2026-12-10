@@ -25,7 +25,7 @@ function Navbar() {
       <p className={StyledName}>{user?.username}</p>
       <EditUserInfo />
       <ForgatPassword withLogin={false}/>
-      <LuLogOut className={StyledIcon} onClick={()=>handleLogout()}/>
+      <LuLogOut title="Log out" className={StyledIcon} onClick={()=>handleLogout()}/>
       </div>
     </div>
   )

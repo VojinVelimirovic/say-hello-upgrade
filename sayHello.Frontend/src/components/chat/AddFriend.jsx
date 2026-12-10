@@ -21,9 +21,9 @@ function AddFriend() {
     <div className="flex justify-between mt-5 mx-10">
       <p className="text-3xl font-semibold">Chats</p>
       {showUsers ? (
-        <GrSubtract className="text-3xl" onClick={handleClick} />
+        <GrSubtract title="Back to chats" className="text-3xl" onClick={handleClick} />
       ) : (
-        <AddIcon size="lg" handleOnClick={handleClick} />
+        <AddIcon size="lg" title="Start a new chat" handleOnClick={handleClick} />
       )}
     </div>
   );

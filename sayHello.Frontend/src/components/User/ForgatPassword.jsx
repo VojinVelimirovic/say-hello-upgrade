@@ -15,7 +15,7 @@ function ForgatPassword({withLogin=true}) {
             Forget Password
           </Button>
           :
-            <TbPasswordUser className="text-2xl cursor-pointer hover:text-purple mt-4"/>
+            <TbPasswordUser title="Change password" className="text-2xl cursor-pointer hover:text-purple mt-4"/>
           } 
       </Modal.Open>
       <Modal.Window>

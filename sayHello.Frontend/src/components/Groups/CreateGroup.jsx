@@ -7,7 +7,7 @@ function CreateGroup({groupInfo}) {
   return (
     <Modal>
       <Modal.Open opens="group">
-        <MdGroupAdd className={StyledIcon}/>
+        <MdGroupAdd title={groupInfo ? "Add a member to this group" : "Create a new group"} className={StyledIcon}/>
       </Modal.Open>
       <Modal.Window name="group">
         <CreateGroupForm groupInfo={groupInfo}/>

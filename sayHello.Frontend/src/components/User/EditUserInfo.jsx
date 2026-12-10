@@ -10,7 +10,7 @@ function EditUserInfo() {
     <Modal>
       <Modal.Open opens="edit">
         <button>
-          <IoSettingsSharp className="text-2xl hover:text-purple" />
+          <IoSettingsSharp title="Edit profile" className="text-2xl hover:text-purple" />
         </button>
       </Modal.Open>
 

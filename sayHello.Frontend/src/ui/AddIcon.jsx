@@ -1,6 +1,6 @@
 import { RiAddFill } from "react-icons/ri";
 
-function AddIcon({ handleOnClick, size = "lg"  }) {
+function AddIcon({ handleOnClick, size = "lg", title }) {
   const IconSize = {
     sm: "h-5 w-5",
     lg: "h-7 w-7",
@@ -13,6 +13,7 @@ function AddIcon({ handleOnClick, size = "lg"  }) {
 
   return (
     <div
+      title={title}
       className={`${IconSize[size]} rounded-full bg-gradient-btn flex items-center justify-center cursor-pointer`}
       onClick={handleOnClick}
     >

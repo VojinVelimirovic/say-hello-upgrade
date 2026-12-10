@@ -31,7 +31,7 @@ function ChatGroupOperation({groupId}) {
   return (
     <>
         <div className="flex justify-between px-20 pb-5">
-          {loadingLeaveGroup ? <SpinnerMini/> : <FaSignOutAlt className={StyledOption} onClick={()=>handleDeleteGroupMember()}/> }
+          {loadingLeaveGroup ? <SpinnerMini/> : <FaSignOutAlt title="Leave group" className={StyledOption} onClick={()=>handleDeleteGroupMember()}/> }
           <CreateGroup groupInfo={{groupId , groupMembers}}/>
         </div>
         <GroupMembers setGroupMemberId={setGroupMemberId} groupId={groupId} setGroupMembers={setGroupMembers}/>
