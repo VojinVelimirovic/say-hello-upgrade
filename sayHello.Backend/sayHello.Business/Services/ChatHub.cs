@@ -70,6 +70,16 @@ namespace sayHello.Business.Services
                     throw new HubException("You are not a member of this group.");
             }
 
+            if (!dto.GroupId.HasValue && dto.ReceiverId.HasValue)
+            {
+                var receiverId = dto.ReceiverId.Value;
+                var isBlocked = await _context.BlockedUsers.AnyAsync(b =>
+                    (b.UserId == senderId && b.BlockedByUserId == receiverId) ||
+                    (b.UserId == receiverId && b.BlockedByUserId == senderId));
+                if (isBlocked)
+                    throw new HubException("You cannot message this user.");
+            }
+
             try
             {
                 var senderName = await _context.Users

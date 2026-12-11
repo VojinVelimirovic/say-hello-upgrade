@@ -3,6 +3,7 @@ import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import { useAllMessagesInChatRoom } from "./useAllMessagesInChatRoom";
 import { useChat } from "../../../context/UserContext";
 import { getValidAccessToken } from "../../../services/authService";
+import toast from "react-hot-toast";
 
 function addUniqueMessages(existingMessages, newMessages) {
   const existingIds = new Set(existingMessages.map((msg) => msg.messageId));
@@ -120,8 +121,12 @@ export function useSignalR(chatRoom, receiverId) {
           addUniqueMessages(prevMessages, [sentMessage])
         );
       } catch (err) {
-        setError(err);
         console.error("Send message failed:", err);
+        toast.error(
+          err.message?.includes("cannot message this user")
+            ? "You cannot message this user."
+            : "Message could not be sent."
+        );
       }
     }
   };
