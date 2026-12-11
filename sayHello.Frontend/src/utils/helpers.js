@@ -1,7 +1,7 @@
-import { format } from "date-fns";
+import { format, isToday, isYesterday, isSameDay } from "date-fns";
 
-export function formatTime(isoDateString) {
-  if (!isoDateString) return "Invalid Date";
+function parseDate(isoDateString) {
+  if (!isoDateString) return null;
 
   let normalizedDate = isoDateString;
   if (isoDateString.match(/T\d{2}:\d{2}:\d{2}\.\d{2}$/)) {
@@ -9,7 +9,26 @@ export function formatTime(isoDateString) {
   }
 
   const date = new Date(normalizedDate);
-  if (isNaN(date)) return "Invalid Date";
+  return isNaN(date) ? null : date;
+}
+
+export function formatTime(isoDateString) {
+  const date = parseDate(isoDateString);
+  if (!date) return "Invalid Date";
 
   return format(date, "h:mma").toLowerCase();
+}
+
+export function formatDay(isoDateString) {
+  const date = parseDate(isoDateString);
+  if (!date) return "";
+  if (isToday(date)) return "Today";
+  if (isYesterday(date)) return "Yesterday";
+  return format(date, "d MMM yyyy");
+}
+
+export function isSameDayIso(a, b) {
+  const dateA = parseDate(a);
+  const dateB = parseDate(b);
+  return !!dateA && !!dateB && isSameDay(dateA, dateB);
 }

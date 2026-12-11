@@ -3,7 +3,7 @@ import { useSignalR } from "./hooks/useSignalR";
 import MessageHeader from "./MessageHeader";
 import OptionsMessages from "./OptionsMessages";
 import SendMessage from "./SendMessage";
-import { formatTime } from "../../utils/helpers";
+import { formatTime, formatDay, isSameDayIso } from "../../utils/helpers";
 import { useChat } from "../../context/UserContext";
 
 
@@ -44,19 +44,24 @@ function Message({ chatRoom }) {
       <>
       <div ref={listRef} onScroll={handleScroll} className="flex-grow overflow-y-auto h-[490px] relative">
         {messages.length > 0
-          ? messages.map((msg) => (
-              <div key={msg.messageId} className={`flex ${IsReceiver(msg)? "justify-end" : "justify-start"} text-center`}>
+          ? messages.map((msg, index) => (
+            <React.Fragment key={msg.messageId}>
+              {(index === 0 || !isSameDayIso(messages[index - 1].sendDT, msg.sendDT)) && (
+                <p className="text-center text-sm text-lightText my-3">{formatDay(msg.sendDT)}</p>
+              )}
+              <div className={`flex ${IsReceiver(msg)? "justify-end" : "justify-start"} text-center`}>
                 <div className={IsReceiver(msg)?  StyledReceiverMessage :StyledSenderMessage}>
-                <div className={messageHeader}>
-                  <span>
-                  ~{(IsReceiver(msg)?user.username : from==="group"? msg.senderName  :receiver.receiverName)  } 
-                  </span>
-                  <span>{formatTime(msg?.sendDT )} </span>
-                </div>
+                  <div className={messageHeader}>
+                    <span>
+                      ~{(IsReceiver(msg)?user.username : from==="group"? msg.senderName  :receiver.receiverName)  } 
+                    </span>
+                    <span>{formatTime(msg?.sendDT )} </span>
+                  </div>
                   {msg.content}
                 </div>
               </div>
-            ))
+            </React.Fragment>
+          ))
           :
           <OptionsMessages addMessage={sendMessage}/>
         }
