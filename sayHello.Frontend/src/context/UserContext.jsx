@@ -44,6 +44,8 @@ export function ChatProvider({ children }) {
     setUser(null);
   };
 
+  const closeChat = () => setInChat(null);
+
   useEffect(() => {
     const handleSessionExpired = () => {
       if (!getStoredUser()) return; // nobody is logged in, nothing to end
@@ -109,6 +111,7 @@ export function ChatProvider({ children }) {
       setActiveView,
       userInChat,
       setUserInChat,
+      closeChat,
       refetchChats,
       setRefetchChats,
       usersToShow,

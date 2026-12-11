@@ -11,13 +11,14 @@ function ChatGroupOperation({groupId}) {
   const[groupMemberId , setGroupMemberId] = useState(null);
   const[groupMembers , setGroupMembers] = useState([]);
   const {setGroupJoinedOrLeft}=useGroup(); 
-  const {setShowChatPartnerOperations ,handlePreventSendMessage } =useChat();
+  const { setShowChatPartnerOperations, handlePreventSendMessage, closeChat } = useChat();
   const { mutate :LeaveGroup, isLoading :loadingLeaveGroup, error:ErrorLeaveGroup } =useLeaveGroup();
 
   const handleDeleteGroupMember=()=>{
     LeaveGroup(groupMemberId ,{
       onSuccess : ()=>{
         setShowChatPartnerOperations(false);
+        closeChat();
         handlePreventSendMessage({name:"group" ,id:groupId});
         setGroupJoinedOrLeft((prev) => !prev);
 
