@@ -46,13 +46,13 @@ function CreateGroupForm({onClose ,groupInfo}) {
         console.log("group" ,data);
         reset();
         SaveGroupMembers(data.groupId);
-        setGroupJoinedOrLeft(true);
+        setGroupJoinedOrLeft((prev) => !prev);
         onClose?.();
       }
     })
     }else{
       SaveGroupMembers(groupId, groupMembers.map((m) => m.userId));
-      setGroupJoinedOrLeft(true);
+      setGroupJoinedOrLeft((prev) => !prev);
       setUpdateGroupMembers(true)
       onClose?.();
     } 

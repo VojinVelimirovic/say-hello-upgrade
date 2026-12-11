@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { HubConnectionBuilder, LogLevel } from "@microsoft/signalr";
 import toast from "react-hot-toast";
 import { useChat } from "../context/UserContext";
+import { useGroup } from "../context/GroupContext";
 import { getValidAccessToken } from "../services/authService";
 
 const HUB_URL = `${import.meta.env.VITE_API_URL}/chathub`;
@@ -13,6 +14,7 @@ function shorten(text, max = 60) {
 
 function NotificationListener() {
   const { user, userInChat, setRefetchChats } = useChat();
+  const { setGroupJoinedOrLeft } = useGroup();
   const openChatRef = useRef(null);
 
   useEffect(() => {
@@ -42,6 +44,7 @@ function NotificationListener() {
     });
 
     conn.on("AddedToGroupNotification", (n) => {
+      setGroupJoinedOrLeft((prev) => !prev);
       toast(`You were added to the group "${n.groupName}"`);
     });
 
@@ -50,7 +53,7 @@ function NotificationListener() {
     return () => {
       conn.stop();
     };
-  }, [user?.userId, setRefetchChats]);
+  }, [user?.userId, setRefetchChats, setGroupJoinedOrLeft]);
 
   return null;
 }

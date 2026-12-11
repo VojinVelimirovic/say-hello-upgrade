@@ -19,7 +19,7 @@ function ChatGroupOperation({groupId}) {
       onSuccess : ()=>{
         setShowChatPartnerOperations(false);
         handlePreventSendMessage({name:"group" ,id:groupId});
-        setGroupJoinedOrLeft(true);
+        setGroupJoinedOrLeft((prev) => !prev);
 
   }});
   }
