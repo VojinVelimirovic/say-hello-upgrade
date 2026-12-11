@@ -26,6 +26,6 @@ function Welcome() {
     </div>
   )
 }
-const StyledLogo =" flex align-items-center justify-start lg:ml-10 flex-col gap-10 py-36 ";
-const StyledMessage ="text-justify font-regular text-basic font-light text-[1.8rem] leading-10 ";
+const StyledLogo = "flex align-items-center justify-start md:ml-10 flex-col gap-4 md:gap-10 py-6 md:py-36";
+const StyledMessage = "text-justify font-regular text-basic font-light text-lg md:text-[1.8rem] leading-8 md:leading-10";
 export default Welcome

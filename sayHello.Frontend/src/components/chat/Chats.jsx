@@ -9,16 +9,16 @@ function Chats() {
   const chatRoom = userInChat?.from === "group"?
       `${userInChat?.type?.userId}_Room`
       :`${Math.min(userInChat?.type?.userId, AccountUser.userId)}_${Math.max(userInChat?.type?.userId, AccountUser.userId)}_Room`;
-  const StyledContainer =`grid ${showChatPartnerOperations ?"grid-cols-[1fr_2fr_1fr]":"grid-cols-[1fr_2fr]"}`;
+  const StyledContainer = `grid grid-rows-[minmax(0,1fr)] flex-1 min-h-0 ${showChatPartnerOperations ? "grid-cols-[1fr_2fr_1fr]" : "grid-cols-[1fr_2fr]"}`;
   return (
-    <>
+    <div className="flex flex-col h-full">
       <Navbar />
       <div className={StyledContainer}>
         <Connections />
-        {userInChat?.type && <div><Message chatRoom={chatRoom} /></div>}
-        {showChatPartnerOperations&& <ChatPartner />}
+        {userInChat?.type && <div className="h-full min-h-0"><Message chatRoom={chatRoom} /></div>}
+        {showChatPartnerOperations && <ChatPartner />}
       </div>
-    </>
+    </div>
   );
 }
 

@@ -10,17 +10,17 @@ function MessageHeader({receiver}) {
 
   return (
     <div className={StyledContainer}>
-        <div className={`${showChatPartnerOperations ?"ml-[-500px]":"ml-[-700px]"}`}>
-          <Image src={receiverImage} alt={`${receiverImage}'s profile`} />
-        </div>
-        <div className="flex flex-col">
-          <p className={StyledName}>{receiverName}</p>
-          <p className={statusColor}>  {status} </p>
-        </div>
-        <button onClick={()=>setShowChatPartnerOperations(pre=>!pre)}><HiDotsHorizontal className="absolute right-10 top-5 text-2xl  text-lightText" /></button>
+      <Image src={receiverImage} alt={`${receiverName}'s profile`} />
+      <div className="flex flex-col">
+        <p className={StyledName}>{receiverName}</p>
+        <p className={statusColor}>{status}</p>
       </div>
+      <button onClick={() => setShowChatPartnerOperations((pre) => !pre)}>
+        <HiDotsHorizontal className="absolute right-10 top-5 text-2xl text-lightText" />
+      </button>
+    </div>
   )
 }
-const StyledContainer = "relative flex gap-5 justify-center p-3  rounded-lg shadow-2xl transition-all duration-300";
+const StyledContainer = "relative flex gap-5 justify-start items-center px-10 py-3 rounded-lg shadow-2xl transition-all duration-300";
 const StyledName = "text-xl text-basic font-bold";
 export default MessageHeader

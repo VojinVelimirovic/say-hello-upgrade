@@ -8,9 +8,9 @@ function ChatPartner() {
   const {type ,from}=userInChat;
 
   return (
-    <div className="relative">
+    <div className="relative h-full min-h-0">
       <div className="absolute inset-0 bg-secondary-bg opacity-60"></div>
-      <div className="relative bg-white m-3 rounded-2xl h-[87vh]">
+      <div className="relative bg-white m-3 rounded-2xl h-[calc(100%-1.5rem)] overflow-y-auto">
         <div className="flex flex-col pt-[5%] pl-[30%] mb-5">
           <Image src={type?.receiverImage} size="w-28 h-28 ml-3" />
           <p className="text-secondary font-bold text-3xl mt-3">

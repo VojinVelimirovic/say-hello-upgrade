@@ -38,11 +38,11 @@ function Message({ chatRoom }) {
   console.log(messages);
   console.log(`${JSON.stringify(userInChat)} , ${JSON.stringify(user)}`);
   return (
-    <div>
+    <div className="flex flex-col h-full min-h-0">
       <MessageHeader receiver={receiver} />
       {
       <>
-      <div ref={listRef} onScroll={handleScroll} className="flex-grow overflow-y-auto h-[490px] relative">
+      <div ref={listRef} onScroll={handleScroll} className="flex-1 min-h-0 overflow-y-auto relative">
         {messages.length > 0
           ? messages.map((msg, index) => (
             <React.Fragment key={msg.messageId}>

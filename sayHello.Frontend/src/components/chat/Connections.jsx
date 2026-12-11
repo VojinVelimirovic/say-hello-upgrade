@@ -41,7 +41,7 @@ export function Connections() {
   }, [showUsers, usersToShow, AllUsersBySenderId ,GroupJoinedOrLeft]);
 
   return (
-    <div className="bg-[#f8fafc] flex flex-col">
+    <div className="bg-[#f8fafc] flex flex-col h-full min-h-0">
       <QuickActions/>
       <AddFriend />
       <SearchBar onSearch={handleSearch} />
@@ -52,7 +52,7 @@ export function Connections() {
         <p className="text-center text-lightText mt-10">{EMPTY_MESSAGES[activeView]}</p>
       )}
 
-      <div className="flex-grow overflow-y-auto h-[450px] relative mb-10">
+      <div className="flex-1 min-h-0 overflow-y-auto relative mb-10">
         {filteredUsers?.map((user) =>
           showUsers ? (
             <AddFriendCard key={user.userId} user={user} />
