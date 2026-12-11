@@ -10,6 +10,7 @@ import AddFriendCard from "../chat/AddFriendCard";
 import { useAddGroup } from "./hooks/useGroups";
 import { useGroup } from "../../context/GroupContext";
 import SearchBar from "../../ui/SearchBar";
+import { useChat } from "../../context/UserContext";
 
 
 function CreateGroupForm({onClose ,groupInfo}) {
@@ -26,7 +27,8 @@ function CreateGroupForm({onClose ,groupInfo}) {
   const { mutate: addGroup, isLoading, error }=useAddGroup();
   const {SaveGroupMembers ,setUpdateGroupMembers ,setGroupJoinedOrLeft}=useGroup();
   const [filteredUsers, setFilteredUsers] = useState([]); 
-  const [Users, setUsers] = useState([]); 
+  const [Users, setUsers] = useState([]);
+  const { user: currentUser } = useChat();
   const AddNewMember = !!groupInfo;
   console.log(AddNewMember);
 
@@ -60,10 +62,11 @@ function CreateGroupForm({onClose ,groupInfo}) {
   
   const filteredInitialUsers = useMemo(() => {
     if (!AllUsers) return [];
+    const others = AllUsers.filter(u => u.userId !== currentUser?.userId);
     return AddNewMember
-      ? AllUsers.filter(user => !groupMembers.some(member => member.userId === user.userId))
-      : AllUsers;
-  }, [AllUsers, groupMembers, AddNewMember]);
+      ? others.filter(u => !groupMembers.some(member => member.userId === u.userId))
+      : others;
+  }, [AllUsers, groupMembers, AddNewMember, currentUser?.userId]);
 
   const handleSearch = (query) => {
     if (!query.trim()) {
