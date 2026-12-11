@@ -65,6 +65,11 @@ builder.Services.AddSwaggerConfig();
 
 // add jwt
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>();
+if (jwtOptions is null || string.IsNullOrWhiteSpace(jwtOptions.SignKey))
+{
+    throw new InvalidOperationException(
+        "Jwt:SignKey is not configured. Set it with: dotnet user-secrets set \"Jwt:SignKey\" \"<value>\"");
+}
 builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddAuthentication().
     AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
