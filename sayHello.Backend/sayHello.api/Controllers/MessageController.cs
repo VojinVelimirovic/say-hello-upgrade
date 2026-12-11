@@ -7,6 +7,7 @@ using sayHello.api.Controllers.Base;
 using sayHello.Business;
 using sayHello.Business.Services;
 using sayHello.DTOs.Message;
+using System.Security.Claims;
 
 namespace sayHello.api.Controllers;
 
@@ -98,6 +99,16 @@ public class MessagesController : BaseController
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<MessageDetailsDto?>> Update([FromRoute] int id, [FromBody] MessageDetailsDto updatedMessageDto)
         => await HandleResponse(() => _MessageService.UpdateMessageAsync(id, updatedMessageDto), "Message Updating  successfully");
+
+    [HttpPut("ReadConversation/{partnerId:int}", Name = "ReadConversation")]
+    [RequirePermission(Permissions.SendMessages)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<int>> ReadConversation([FromRoute] int partnerId)
+    {
+        var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(idClaim, out var currentUserId)) return Unauthorized();
+        return Ok(await _MessageService.MarkConversationReadAsync(currentUserId, partnerId));
+    }
 
     [HttpPut("SeenMessage/{id:int}", Name = "SeenMessage")]
     [RequirePermission(Permissions.SendMessages)]

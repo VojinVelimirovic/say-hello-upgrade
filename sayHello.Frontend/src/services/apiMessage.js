@@ -23,3 +23,10 @@ export const getMessagesInChatRoom = async ({ senderId, receiverId }) => {
 
 export const GetMessagesInChatRoomForGroup = async (groupId) =>
   await getAllBy("Messages", `${groupId}`);
+
+export const markConversationRead = async (partnerId) => {
+  const res = await apiClient(`Messages/ReadConversation/${partnerId}`, {
+    method: "PUT",
+  });
+  if (!res.ok) throw new Error("Failed to mark conversation as read");
+};

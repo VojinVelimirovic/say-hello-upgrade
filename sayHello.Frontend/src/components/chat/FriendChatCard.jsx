@@ -21,7 +21,7 @@ function FriendChatCard({chatInfo}) {
         </div>
 
         <div className="ml-[-30px]">
-          <p className={StyledName}>{chatPartnerName}</p>
+          <p className={`${StyledName} ${isReceiver === 1 && IfRead ? "text-purple" : ""}`}>{chatPartnerName}</p>
           <div className={StyledChatStatus}>
             {IfRead ? <BiCheck className={StyledIcon} /> : <BiCheckDouble className={StyledIcon} />}
             {lastMessage}

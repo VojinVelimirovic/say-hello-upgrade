@@ -48,6 +48,18 @@ namespace sayHello.Business
         public async Task<bool> MessageExistsAsync(int MessageId)
             => await ExistsAsync(MessageId);
 
+        public async Task<int> MarkConversationReadAsync(int currentUserId, int partnerId)
+        {
+            return await _context.Messages
+                .Where(m => m.SenderId == partnerId
+                         && m.ReceiverId == currentUserId
+                         && m.GroupId == null
+                         && m.ReadStatus != "Read")
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(m => m.ReadStatus, "Read")
+                    .SetProperty(m => m.ReadDT, DateTime.Now));
+        }
+
         public async Task<bool> MakeTheMessageSeenAsync(int id)
         {
             var message = await _context.Messages.FirstOrDefaultAsync(m => m.MessageId == id);

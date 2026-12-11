@@ -5,6 +5,7 @@ import { useChat } from "../../../context/UserContext";
 import { getValidAccessToken } from "../../../services/authService";
 import toast from "react-hot-toast";
 import { useGroup } from "../../../context/GroupContext";
+import { markConversationRead } from "../../../services/apiMessage";
 
 function addUniqueMessages(existingMessages, newMessages) {
   const existingIds = new Set(existingMessages.map((msg) => msg.messageId));
@@ -67,12 +68,14 @@ export function useSignalR(chatRoom, receiverId) {
           .build();
 
         conn.on("ReceiveMessage", (message) => {
-          console.log("Received message:", message);
-          setMessages((prevMessages) =>
-            addUniqueMessages(prevMessages, [message])
-          );
-          setRefetchChats(true);
-          // setRefetchChats((pre) => !pre);
+          setMessages((prev) => addUniqueMessages(prev, [message]));
+            if (from !== "group" && message.senderId === senderId) {
+              markConversationRead(senderId)
+                .then(() => setRefetchChats((p) => !p))
+                .catch(() => {});
+            } else {
+              setRefetchChats((p) => !p);
+            }
         });
 
         conn.on("UserJoinedRoom", (joinedSenderId) => {
@@ -85,6 +88,11 @@ export function useSignalR(chatRoom, receiverId) {
         connectionRef.current = conn;
         console.log("Connection established");
         await conn.invoke("JoinChatRoom", String(senderId), chatRoom);
+        if (from !== "group") {
+          markConversationRead(senderId)
+            .then(() => setRefetchChats((p) => !p))
+            .catch(() => {});
+        }
         setConnecting(true);
       } catch (err) {
         setError(err);
@@ -111,7 +119,7 @@ export function useSignalR(chatRoom, receiverId) {
           chatRoom,
           {
             content: message,
-            readStatus: "Read",
+            readStatus: from === "group" ? "Read" : "UnRead",
             senderId: receiverId,
             receiverId: from === "group" ? null : senderId,
             groupId: from === "group" ? senderId : null,
@@ -122,6 +130,7 @@ export function useSignalR(chatRoom, receiverId) {
         setMessages((prevMessages) =>
           addUniqueMessages(prevMessages, [sentMessage])
         );
+        setRefetchChats((p) => !p);
         if (from === "group") setGroupJoinedOrLeft((prev) => !prev);
       } catch (err) {
         console.error("Send message failed:", err);
