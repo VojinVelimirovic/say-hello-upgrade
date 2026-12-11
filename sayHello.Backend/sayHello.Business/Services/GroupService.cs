@@ -47,19 +47,31 @@ namespace sayHello.Business
             try
             {
                 var groups = await _context.GroupMembers
-                    .Where(gm => gm.UserId == senderId)
-                    .Join(_context.Groups, 
-                        gm => gm.GroupId, 
-                        g => g.GroupId, 
-                        (gm, g) => new GroupConversationDetailsDto
-                        {
-                            ChatPartnerId = g.GroupId,
-                            ChatPartnerName = g.Name,
-                            ChatPartnerImage = g.ImageUrl,
-                        })
-                    .ToListAsync();
+                .Where(gm => gm.UserId == senderId)
+                .Join(_context.Groups,
+                    gm => gm.GroupId,
+                    g => g.GroupId,
+                    (gm, g) => new
+                    {
+                        g.GroupId,
+                        g.Name,
+                        g.ImageUrl,
+                        g.CreatedAt,
+                        LastMessageTime = _context.Messages
+                            .Where(m => m.GroupId == g.GroupId)
+                            .Max(m => (DateTime?)m.SendDT)
+                    })
+                .OrderByDescending(x => x.LastMessageTime ?? x.CreatedAt)
+                .ToListAsync();
 
-                return groups;
+                return groups
+                    .Select(x => new GroupConversationDetailsDto
+                    {
+                        ChatPartnerId = x.GroupId,
+                        ChatPartnerName = x.Name,
+                        ChatPartnerImage = x.ImageUrl,
+                    })
+                    .ToList();
             }
             catch (Exception ex)
             {

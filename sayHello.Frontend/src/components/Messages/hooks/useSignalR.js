@@ -4,6 +4,7 @@ import { useAllMessagesInChatRoom } from "./useAllMessagesInChatRoom";
 import { useChat } from "../../../context/UserContext";
 import { getValidAccessToken } from "../../../services/authService";
 import toast from "react-hot-toast";
+import { useGroup } from "../../../context/GroupContext";
 
 function addUniqueMessages(existingMessages, newMessages) {
   const existingIds = new Set(existingMessages.map((msg) => msg.messageId));
@@ -28,6 +29,7 @@ export function useSignalR(chatRoom, receiverId) {
   const [connecting, setConnecting] = useState(false);
   const connectionRef = useRef(null);
   const { setRefetchChats } = useChat();
+  const { setGroupJoinedOrLeft } = useGroup();
 
   // Clear messages when chatRoom or receiverId changes
   useEffect(() => {
@@ -120,6 +122,7 @@ export function useSignalR(chatRoom, receiverId) {
         setMessages((prevMessages) =>
           addUniqueMessages(prevMessages, [sentMessage])
         );
+        if (from === "group") setGroupJoinedOrLeft((prev) => !prev);
       } catch (err) {
         console.error("Send message failed:", err);
         toast.error(

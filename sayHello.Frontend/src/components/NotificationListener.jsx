@@ -37,6 +37,7 @@ function NotificationListener() {
         : open && open.from !== "group" && open.type?.userId === n.senderId;
 
       if (!n.groupId) setRefetchChats((prev) => !prev);
+      if (n.groupId) setGroupJoinedOrLeft((prev) => !prev);
       if (isOpen) return;
 
       const text = shorten(n.content);
