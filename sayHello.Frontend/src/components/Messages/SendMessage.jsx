@@ -1,18 +1,29 @@
-import { useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import SendIcon from "../../ui/SendIcon";
 import { useChat } from "../../context/UserContext";
 import { AiOutlineStop } from "react-icons/ai";
+import { useIsBlockedUser } from "../User/hooks/useBlockedUser";
 
-function SendMessage({addMessage }) {
-  const [message, setMessage] = useState('');
-  const [isPrevent, setIsPrevent] = useState(false);
+function SendMessage({ addMessage }) {
+  const [message, setMessage] = useState("");
+  const [isGroupPrevent, setIsGroupPrevent] = useState(false);
 
-  const { checkIfUserPrevented, userInChat ,updatedPartnerOperations} = useChat();
+  const { checkIfUserPrevented, userInChat, updatedPartnerOperations, user } = useChat();
+  const isGroup = userInChat?.from === "group";
 
-  useEffect(()=>setIsPrevent(checkIfUserPrevented(
-    userInChat?.from === 'group' ? 'group' : 'user',
-    userInChat?.type.userId)
-  ),[checkIfUserPrevented ,userInChat ,updatedPartnerOperations]);
+  const { isBlocked } = useIsBlockedUser(
+    userInChat?.type.userId,
+    user?.userId,
+    !isGroup
+  );
+
+  useEffect(() => {
+    if (isGroup) {
+      setIsGroupPrevent(checkIfUserPrevented("group", userInChat?.type.userId));
+    }
+  }, [isGroup, checkIfUserPrevented, userInChat, updatedPartnerOperations]);
+
+  const isPrevent = isGroup ? isGroupPrevent : isBlocked === true;
 
   const handleSend = () => {
     const messageToSend = message;
@@ -21,8 +32,6 @@ function SendMessage({addMessage }) {
       setMessage("");
     }
   };
-  
-  console.log(isPrevent);
 
   return (
     <div className={StyledContainer}>

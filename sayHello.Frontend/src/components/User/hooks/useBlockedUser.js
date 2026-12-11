@@ -55,10 +55,11 @@ export function useBlockedUserCount() {
   };
 }
 
-export function useIsBlockedUser(BlockedUserId, BlockedByUserId) {
+export function useIsBlockedUser(BlockedUserId, BlockedByUserId, enabled = true) {
   const { error, status, data } = useQuery({
     queryFn: () => isBlockedUser(BlockedUserId, BlockedByUserId),
     queryKey: ["BlockedUsers", { BlockedUserId, BlockedByUserId }],
+    enabled,
   });
 
   return { error, isLoading: status === "pending", isBlocked: data };

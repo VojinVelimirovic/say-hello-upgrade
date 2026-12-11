@@ -21,7 +21,7 @@ export function useMessageBlocking() {
 
   const removePreventedUser = (name, id) => {
     setPreventedUsers((prev) =>
-      prev.filter((obj) => obj.name !== name && obj.id !== id)
+      prev.filter((obj) => !(obj.name === name && obj.id === id))
     );
   };
 
