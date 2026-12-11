@@ -9,7 +9,7 @@ export function GroupProvider({ children }) {
   const [MemberInGroup, setMemberInGroup] = useState([user?.userId]);
   const [updateGroupMembers, setUpdateGroupMembers] = useState(false);
   const [GroupJoinedOrLeft, setGroupJoinedOrLeft] = useState(false);
-  const { mutate } = useAddGroupMember();
+  const { mutateAsync } = useAddGroupMember();
 
   useEffect(() => {
     setMemberInGroup([user?.userId]);
@@ -30,22 +30,12 @@ export function GroupProvider({ children }) {
   const SaveGroupMembers = async (groupId, existingIds = []) => {
     const membersToSave = MemberInGroup.filter((id) => !existingIds.includes(id));
     setMemberInGroup([user?.userId]);
-    try {
-      await Promise.all(
-        membersToSave.map((userId) =>
-          mutate({ groupId, userId }, {
-            onSuccess: (data) => {
-              console.log("groupMember", data);
-            },
-            onError: (error) => {
-              console.error("Error adding group member:", error);
-            },
-          })
-        )
-      );
-    } catch (error) {
-      console.error("Error saving group members:", error);
-    }
+    const results = await Promise.allSettled(
+      membersToSave.map((userId) => mutateAsync({ groupId, userId }))
+    );
+    results.forEach((r) => {
+      if (r.status === "rejected") console.error("Error adding group member:", r.reason);
+    });
   };
 
   return (

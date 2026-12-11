@@ -8,6 +8,7 @@ import {
 export function useAddGroupMember() {
   const {
     mutate,
+    mutateAsync,
     status,
     error,
     data: GroupMember,
@@ -20,7 +21,7 @@ export function useAddGroupMember() {
       console.log(`${err.message}`);
     },
   });
-  return { mutate, isLoading: status === "pending", error, GroupMember };
+  return { mutate, mutateAsync, isLoading: status === "pending", error, GroupMember };
 }
 
 export function useAllGroupMembers() {

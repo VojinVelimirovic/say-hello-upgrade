@@ -21,7 +21,7 @@ function CreateGroupForm({onClose ,groupInfo}) {
     reset,
   } = useForm();
   const groupId = groupInfo?.groupId ?? null;
-  const groupMembers = groupInfo?.groupMembers ?? [];
+  const groupMembers = useMemo(() => groupInfo?.groupMembers ?? [], [groupInfo?.groupMembers]);
   
   const { mutate, AllUsers } = useAllUsers();
   const { mutate: addGroup, isLoading, error }=useAddGroup();
@@ -32,7 +32,7 @@ function CreateGroupForm({onClose ,groupInfo}) {
   const AddNewMember = !!groupInfo;
   console.log(AddNewMember);
 
-  function onSubmit(data) {
+  async function onSubmit(data) {
     if (!AddNewMember) {
       if (!data) return;
       const formData = new FormData();
@@ -44,18 +44,17 @@ function CreateGroupForm({onClose ,groupInfo}) {
     }
 
     addGroup(formData, {
-      onSuccess: (data) => {
-        console.log("group" ,data);
+      onSuccess: async (data) => {
         reset();
-        SaveGroupMembers(data.groupId);
+        await SaveGroupMembers(data.groupId);
         setGroupJoinedOrLeft((prev) => !prev);
         onClose?.();
       }
     })
     }else{
-      SaveGroupMembers(groupId, groupMembers.map((m) => m.userId));
+      await SaveGroupMembers(groupId, groupMembers.map((m) => m.userId));
       setGroupJoinedOrLeft((prev) => !prev);
-      setUpdateGroupMembers(true)
+      setUpdateGroupMembers((prev) => !prev);
       onClose?.();
     } 
   }
