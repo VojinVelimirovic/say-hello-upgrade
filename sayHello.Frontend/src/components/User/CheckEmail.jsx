@@ -1,30 +1,23 @@
 import { useForm } from "react-hook-form";
+import toast from "react-hot-toast";
 import FormRow from "../../ui/FormRow"
 import Button from "../../ui/Button";
 import SpinnerMini from "../../ui/SpinnerMini";
 import { FaCircleInfo } from "react-icons/fa6";
 import { useRestorePassword } from "./hooks/useChangePassword";
-import {useChat} from "../../context/UserContext";
-import { useAuth } from "./hooks/useAuth";
 
 function CheckEmail({onClose}) {
     const {register,formState: { errors },handleSubmit } = useForm();
     const{mutate:changePassword ,isLoading :loadingRestore}=useRestorePassword();
-      const {loginMutate,isLoading } =useAuth();
-    const {login}=useChat();
-    
+
     const onSubmit =(formData)=> {
       changePassword({email:formData.Email},{
-        onSuccess: (data) => {
-          loginMutate({email:data.user.email,password: data.user.password},
-            {
-              onSuccess: (data) => {
-                login(data.user);
-                onClose?.();
-              }
-            }); 
-          }});
-  }
+        onSuccess: () => {
+          toast.success("If the account exists, an email has been sent.");
+          onClose?.();
+        }
+      });
+    }
 
   return (
     <div className="w-[700px]  p-5 ">
@@ -44,7 +37,7 @@ function CheckEmail({onClose}) {
     </p>
       <div className=" mt-5">
       <Button variant="reset" onClick={onClose}>Cancel</Button>
-      <Button variant="save" type="submit">{isLoading ||loadingRestore ? <SpinnerMini /> : "Submit"}</Button>
+      <Button variant="save" type="submit">{loadingRestore ? <SpinnerMini /> : "Submit"}</Button>
       </div>
       </form>
     </div>
