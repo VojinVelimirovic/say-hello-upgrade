@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 export function useChangePassword() {
   const { mutate, error, status } = useMutation({
-    mutationFn: (data) => ChangePassword(data.id, data.newPassword),
+    mutationFn: (data) => ChangePassword(data.newPassword),
     onSuccess: () => {
       toast.success("User Password has been updated");
     },

@@ -1,5 +1,4 @@
 import { useForm } from "react-hook-form";
-import toast from "react-hot-toast";
 import FormRow from "../../ui/FormRow"
 import Button from "../../ui/Button";
 import SpinnerMini from "../../ui/SpinnerMini";
@@ -13,7 +12,6 @@ function CheckEmail({onClose}) {
     const onSubmit =(formData)=> {
       changePassword({email:formData.Email},{
         onSuccess: () => {
-          toast.success("If the account exists, an email has been sent.");
           onClose?.();
         }
       });

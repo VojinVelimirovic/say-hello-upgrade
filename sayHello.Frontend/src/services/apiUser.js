@@ -138,23 +138,12 @@ export async function handleRestorePassword(email) {
   }
 }
 
-export async function ChangePassword(id, newPassword) {
-  try {
-    const res = await apiClient(
-      `Users/changePassword/${id}?newPassword=${newPassword}`,
-      {
-        method: "PUT",
-      }
-    );
-
-    if (!res.ok) {
-      throw new Error(`Failed to change password`);
-    }
-
-    const data = await res.text();
-    return data === "true";
-  } catch (error) {
-    console.error(`Error Delete change password :`, error);
-    throw error;
-  }
+export async function ChangePassword(newPassword) {
+  const res = await apiClient("Users/changePassword", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ newPassword }),
+  });
+  if (!res.ok) throw new Error("Failed to change password");
+  return (await res.text()) === "true";
 }

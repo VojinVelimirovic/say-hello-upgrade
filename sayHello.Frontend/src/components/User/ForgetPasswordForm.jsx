@@ -17,7 +17,7 @@ function ForgetPasswordForm({onClose}) {
     const{mutate:changePassword ,isLoading}=useChangePassword();
     const onSubmit =(data)=> {
       console.log(data);  
-      changePassword({ id: user.userId, newPassword: data.Password },{
+      changePassword({ newPassword: data.Password }, {
         onSuccess: () => {
           onClose?.();
         }

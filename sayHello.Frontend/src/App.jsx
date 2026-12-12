@@ -9,6 +9,7 @@ import { Toaster } from "react-hot-toast";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ConfirmEmail from "./pages/ConfirmEmail";
 import NotificationListener from "./components/NotificationListener";
+import ResetPassword from "./pages/ResetPassword";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="*" element={<PageNotFound />} />
           <Route path="/confirm-email" element={<ConfirmEmail />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
         </Routes>
       </BrowserRouter>
       <Toaster
