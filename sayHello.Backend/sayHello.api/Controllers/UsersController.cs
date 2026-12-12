@@ -18,11 +18,13 @@ namespace sayHello.api.Controllers;
 public class UsersController : BaseController
 {
     private readonly UserService _userService;
+    private readonly EmailService _emailService;
 
-    public UsersController(UserService userService, ILogger<UsersController> logger)
+    public UsersController(UserService userService, EmailService emailService, ILogger<UsersController> logger)
         : base(logger)
     {
         _userService = userService;
+        _emailService = emailService;
     }
 
     [HttpGet("all", Name = "GetAllUsers")]
@@ -126,7 +128,7 @@ public class UsersController : BaseController
             var config = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
             var baseUrl = config["FrontendUrl"] ?? "http://localhost:5174";
             var link = $"{baseUrl}/reset-password?token={Uri.EscapeDataString(token)}";
-            await new EmailService().SendConfirmationEmail(Email, link, true);
+            await _emailService.SendConfirmationEmail(Email, link, true);
         }
 
         // Same answer whether or not the account exists.
@@ -255,7 +257,7 @@ public class UsersController : BaseController
         var baseUrl = config["FrontendUrl"] ?? "http://localhost:5174";
         var link = $"{baseUrl}/confirm-email?token={Uri.EscapeDataString(token)}";
 
-        await new EmailService().SendConfirmationEmail(email, link);
+        await _emailService.SendConfirmationEmail(email, link);
     }
 
     private bool IsCurrentUser(int id)

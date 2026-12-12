@@ -7,8 +7,13 @@ namespace sayHello.Business;
 
 public class EmailService
 {
-    private static IConfigurationRoot? _configuration = new ConfigurationBuilder().AddJsonFile("appsettings.json").Build();
-   
+    private readonly IConfiguration _configuration;
+
+    public EmailService(IConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+
     public async Task SendConfirmationEmail(string recipientEmail, string confirmationLink ,bool restorePassword =false)
     {
         var emailFrom = _configuration.GetSection("Email").Value;
