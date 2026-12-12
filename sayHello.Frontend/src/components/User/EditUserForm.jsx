@@ -24,7 +24,6 @@ function EditUserForm({ user, onClose }) {
     const formData = new FormData();
     formData.append("Username", data.Name || user.username);
     formData.append("Email", user.email);
-    formData.append("Password", data.Password || user.password);
     formData.append("Bio", data.Bio || user.bio);
     formData.append("Status", "Online");
     formData.append("ProfilePictureUrl", "");
@@ -57,16 +56,6 @@ function EditUserForm({ user, onClose }) {
         FieldName="Name" 
         value={user?.username} 
         label="Name"
-      />
-      
-      <Line />
-      <FormRow 
-        type="password" 
-        errors={errors} 
-        register={register} 
-        FieldName="password" 
-        value={user?.password} 
-        label="Password"
       />
 
       <Line />
