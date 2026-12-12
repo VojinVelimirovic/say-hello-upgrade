@@ -143,7 +143,10 @@ namespace sayHello.Business
             => await FindBy(e => EF.Property<string>(e, "Email") == Email);
 
         public async Task<IEnumerable<UserDetailsDto>> GetAllUsersAsync()
-            => await GetAllAsync();
+        {
+            var users = await _dbSet.Where(u => !u.IsDeleted).ToListAsync();
+            return _mapper.Map<IEnumerable<UserDetailsDto>>(users);
+        }
 
         public async Task<bool> SoftDeleteUserAsync(int userId)
         {

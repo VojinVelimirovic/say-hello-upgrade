@@ -36,7 +36,7 @@ public class AuthService
         var user = await _dbContext.Users
             .AsTracking()
             .Include(u => u.AuthUser)
-            .FirstOrDefaultAsync(x => x.Email == request.email);
+            .FirstOrDefaultAsync(x => x.Email == request.email && !x.IsDeleted);
 
         if (user == null || !PasswordHelper.Verify(request.password, user.Password))
             return (null, null, null);
