@@ -7,6 +7,8 @@ using sayHello.api.Authorization;
 using sayHello.api.Controllers.Base;
 using sayHello.Business;
 using sayHello.DTOs.User;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Identity.Data;
 
 namespace sayHello.api.Controllers;
 
@@ -51,16 +53,6 @@ public class UsersController : BaseController
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<UserDetailsDto?>> FindUserByUserName(string UserName)
         => await HandleResponse(() => _userService.GetUserByUserNameAsync(UserName), "User retrieved successfully");
-
-    
-    [HttpGet("findByEmailAndPassword/{Email}/{Password}", Name = "FindUserByEmailAndPassword")]
-    [RequirePermission(Permissions.AuthenticateUsers)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<UserDetailsDto?>> FindUserByEmailAndPassword(string Email, string Password)
-        => await HandleResponse(() => _userService.GetUserByEmailAndPasswordAsync(Email, Password), "User retrieved successfully");
 
    
     [HttpPost("", Name = "CreateUser")]
@@ -123,41 +115,37 @@ public class UsersController : BaseController
     [AllowAnonymous] 
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<ActionResult<UserDetailsDto?>> RestorePassword(string Email)
+    public async Task<IActionResult> RestorePassword(string Email)
     {
         if (string.IsNullOrWhiteSpace(Email))
-        {
             return BadRequest("Invalid email format.");
+
+        var token = await _userService.CreatePasswordResetTokenAsync(Email);
+        if (token != null)
+        {
+            var config = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+            var baseUrl = config["FrontendUrl"] ?? "http://localhost:5174";
+            var link = $"{baseUrl}/reset-password?token={Uri.EscapeDataString(token)}";
+            await new EmailService().SendConfirmationEmail(Email, link, true);
         }
 
-        EmailService _emailSender = new EmailService();
-        string token = Guid.NewGuid().ToString(); 
+        // Same answer whether or not the account exists.
+        return Ok(new { message = "If the account exists, an email has been sent." });
+    }
 
-        var user = await _userService.GetUserByEmailAsync(Email);
-        if (user == null)
-        {
-            return BadRequest("No such user exists with the email address");
-        }
-
-        string confirmationLink = $"http://localhost:5173/dashboard/{user.Username}";
-
-        if (string.IsNullOrEmpty(token))
-        {
-            return BadRequest("Invalid confirmation link.");
-        }
-
-        await _emailSender.SendConfirmationEmail(Email, confirmationLink, true);
-
-        return Ok(new
-        {
-            message = "Password restored successfully!",
-            user
-        });
+    [HttpPost("reset-password", Name = "ResetPassword")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+    {
+        var ok = await _userService.ResetPasswordAsync(request.Token, request.NewPassword);
+        return ok
+            ? Ok(new { message = "Password updated." })
+            : BadRequest(new { message = "Invalid or expired link." });
     }
 
 
-  
-    
+
+
     [HttpPut("updateUser/{id:int}", Name = "UpdateUser")]
     [RequirePermission(Permissions.AuthenticateUsers)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -171,6 +159,9 @@ public class UsersController : BaseController
     {
         if (id < 1 || updatedUserDto == null)
             return BadRequest("Invalid User Data");
+
+        if (!IsCurrentUser(id))
+            return NotOwner();
 
         var existingUser = await _userService.GetUserByIdAsync(id);
         if (existingUser == null)
@@ -202,17 +193,25 @@ public class UsersController : BaseController
         return Ok(result);
     }
 
-    
-    [HttpPut("changePassword/{id:int}", Name = "changePassword")]
+
+    [HttpPut("changePassword", Name = "changePassword")]
     [RequirePermission(Permissions.AuthenticateUsers)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<ActionResult<bool>> ChangePassword([FromRoute] int id,  string newPassword)
-        => await HandleResponse(()=>_userService.ChangePassword(id,newPassword), "User Password changed successfully");
+    public async Task<ActionResult<bool>> ChangePassword([FromBody] ChangePasswordRequest request)
+    {
+        // The user id comes from the token, never from the URL.
+        var idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(idClaim, out var userId)) return Unauthorized();
 
-    
+        if (string.IsNullOrWhiteSpace(request?.NewPassword) || request.NewPassword.Length < 8)
+            return BadRequest(new { message = "Password must be at least 8 characters long." });
+
+        return await HandleResponse(() => _userService.ChangePassword(userId, request.NewPassword),
+            "User Password changed successfully");
+    }
+
+
     [HttpDelete("{id:int}", Name = "SoftDeleteUser")]
     [RequirePermission(Permissions.AuthenticateUsers)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -220,9 +219,14 @@ public class UsersController : BaseController
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<bool>> SoftDeleteUser([FromRoute] int id)
-        => await HandleResponse(()=>_userService.SoftDeleteUserAsync(id), "User deleting  successfully");
-    
-    
+    {
+        if (!IsCurrentUser(id))
+            return NotOwner();
+
+        return await HandleResponse(() => _userService.SoftDeleteUserAsync(id), "User deleting  successfully");
+    }
+
+
     [HttpDelete("deleteUser/{id:int}", Name = "HardDeleteUser")]
     [RequirePermission(Permissions.ManageUsers)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -254,6 +258,12 @@ public class UsersController : BaseController
         await new EmailService().SendConfirmationEmail(email, link);
     }
 
+    private bool IsCurrentUser(int id)
+    => int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var currentId) && currentId == id;
+
+    private ObjectResult NotOwner()
+        => StatusCode(StatusCodes.Status403Forbidden, new { message = "You can only modify your own account." });
+
     [HttpPost("send-confirmation", Name = "SendConfirmation")]
     [AllowAnonymous]
     public async Task<IActionResult> SendConfirmation([FromQuery] string email)
@@ -273,3 +283,6 @@ public class UsersController : BaseController
     }
 
 }
+
+public record ChangePasswordRequest(string NewPassword);
+public record ResetPasswordRequest(string Token, string NewPassword);

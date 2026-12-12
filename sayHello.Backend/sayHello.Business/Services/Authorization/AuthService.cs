@@ -30,15 +30,23 @@ public class AuthService
 
     public async Task<(string AccessToken, string RefreshToken , UserDetailsDto user)> AuthenticateAsync(AuthRequestDto request)
     {
+        if (string.IsNullOrEmpty(request.email) || string.IsNullOrEmpty(request.password))
+            return (null, null, null);
+
         var user = await _dbContext.Users
+            .AsTracking()
             .Include(u => u.AuthUser)
-            .FirstOrDefaultAsync(x => x.Email == request.email && x.Password == request.password);
-        
-        if (user == null)
-            return (null, null ,null);
+            .FirstOrDefaultAsync(x => x.Email == request.email);
+
+        if (user == null || !PasswordHelper.Verify(request.password, user.Password))
+            return (null, null, null);
 
         if (!user.EmailConfirmed)
             throw new InvalidOperationException("EMAIL_NOT_CONFIRMED");
+
+        // Upgrade legacy plaintext passwords to a hash on the first successful login.
+        if (!PasswordHelper.IsHash(user.Password))
+            user.Password = PasswordHelper.Hash(request.password);
 
         var accessToken = GenerateJwtToken(user);
         var refreshToken = GenerateRefreshToken();

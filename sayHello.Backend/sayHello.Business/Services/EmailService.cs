@@ -44,19 +44,11 @@ public class EmailService
                 $@"
                 <html>
                 <body>
-                <h1>Account Restored Successfully 👀 </h1>
-                <p>We are glad to inform you that your account has been restored successfully.</p>
-                <p>For security reasons, we strongly recommend that you update your password from your profile settings at the earliest opportunity.</p>
-                    <a href='{confirmationLink}' 
-                       style='
-                          display: inline-block;
-                          padding: 10px 20px;
-                          font-size: 16px;
-                          color: white;
-                          background-color: #632969;
-                          text-decoration: none;
-                          border-radius: 5px;'>
-                        Confirm Email
+                    <h1>Reset Your Password</h1>
+                    <p>We received a request to reset your password. The link is valid for 1 hour. If you did not request this, you can ignore this email.</p>
+                    <a href='{confirmationLink}'
+                       style='display: inline-block; padding: 10px 20px; font-size: 16px; color: white; background-color: #632969; text-decoration: none; border-radius: 5px;'>
+                        Reset Password
                     </a>
                 </body>
                 </html>";
@@ -64,7 +56,7 @@ public class EmailService
             MailMessage mail = new MailMessage
             {
                 From = new MailAddress(emailFrom),
-                Subject = "Email Confirmation",
+                Subject = restorePassword ? "Password reset" : "Email Confirmation",
                 Body = emailBody,
                 IsBodyHtml = true 
             };

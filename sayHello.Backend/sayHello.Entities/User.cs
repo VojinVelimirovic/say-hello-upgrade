@@ -19,6 +19,8 @@ public class User
     public bool EmailConfirmed { get; set; }
     public string? EmailConfirmationToken { get; set; }
     public DateTime? EmailConfirmationTokenExpiry { get; set; }
+    public string? PasswordResetTokenHash { get; set; }
+    public DateTime? PasswordResetTokenExpiry { get; set; }
     public ICollection<Message> SentMessages { get; set; } = new List<Message>();
     public ICollection<Message> ReceivedMessages { get; set; } = new List<Message>();
     public ICollection<BlockedUser> BlockedUsers { get; set; } = new List<BlockedUser>();

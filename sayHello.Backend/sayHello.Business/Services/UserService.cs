@@ -9,6 +9,7 @@ using sayHello.DTOs.User;
 using sayHello.Entities;
 using sayHello.Validation;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace sayHello.Business
 {
@@ -18,6 +19,7 @@ namespace sayHello.Business
         private readonly AppDbContext _context;
         private readonly DbSet<User> _dbSet;
         private readonly ILogger<UserService> _logger;
+        private readonly UserValidator _userValidator;
 
 
         public UserService(
@@ -31,6 +33,7 @@ namespace sayHello.Business
             _dbSet = context.Set<User>();
             _mapper = mapper;
             _logger = logger;
+            _userValidator = validator;
         }
 
         public async Task<string?> CreateEmailConfirmationTokenAsync(string email)
@@ -59,8 +62,48 @@ namespace sayHello.Business
             return true;
         }
 
+        public async Task<string?> CreatePasswordResetTokenAsync(string email)
+        {
+            var user = await _dbSet.AsTracking().FirstOrDefaultAsync(u => u.Email == email && !u.IsDeleted);
+            if (user == null) return null;
+
+            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            user.PasswordResetTokenHash = HashToken(token); // only the hash is stored
+            user.PasswordResetTokenExpiry = DateTime.UtcNow.AddHours(1);
+            await _context.SaveChangesAsync();
+            return token;
+        }
+
+        public async Task<bool> ResetPasswordAsync(string token, string newPassword)
+        {
+            if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(newPassword) || newPassword.Length < 8)
+                return false;
+
+            var hash = HashToken(token);
+            var user = await _dbSet.AsTracking().FirstOrDefaultAsync(u => u.PasswordResetTokenHash == hash);
+            if (user == null || user.PasswordResetTokenExpiry == null || user.PasswordResetTokenExpiry < DateTime.UtcNow)
+                return false;
+
+            user.Password = PasswordHelper.Hash(newPassword);
+            user.PasswordResetTokenHash = null;
+            user.PasswordResetTokenExpiry = null;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        private static string HashToken(string token) =>
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
         public async Task<UserDetailsDto> AddUserAsync(CreateUserDto createUserDto)
-            => await AddAsync(createUserDto, "User");
+        {
+            // Validate the plain password first (length rules), then store only its hash.
+            var candidate = _mapper.Map<User>(createUserDto);
+            var result = await _userValidator.ValidateAsync(candidate);
+            if (!result.IsValid) throw new ValidationException(result.Errors);
+
+            createUserDto.Password = PasswordHelper.Hash(createUserDto.Password);
+            return await AddAsync(createUserDto, "User");
+        }
 
         public async Task<UserDetailsDto?> UpdateUserAsync(int id, UserDetailsDto updatedUserDto)
         {
@@ -75,7 +118,6 @@ namespace sayHello.Business
 
                 user.Username = updatedUserDto.Username;
                 user.ProfilePictureUrl = updatedUserDto.ProfilePictureUrl;
-                user.Password = updatedUserDto.Password;
                 user.Bio = updatedUserDto.Bio;
                 
                 _context.Users.Update(user);
@@ -93,10 +135,6 @@ namespace sayHello.Business
 
         public async Task<UserDetailsDto?> GetUserByIdAsync(int id)
             => await FindBy(e => EF.Property<int>(e, "UserId") == id);
-
-        public async Task<UserDetailsDto?> GetUserByEmailAndPasswordAsync(string Email, string Password)
-            => await FindBy(e =>
-                EF.Property<string>(e, "Email") == Email && EF.Property<string>(e, "Password") == Password);
 
         public async Task<UserDetailsDto?> GetUserByUserNameAsync(string Username)
             => await FindBy(e => EF.Property<string>(e, "Username") == Username);
@@ -143,7 +181,7 @@ namespace sayHello.Business
                     "UPDATE Users SET Password = @newPassword WHERE UserId = @userId",
                     new[] 
                     {
-                        new SqlParameter("@newPassword", newPassword),
+                        new SqlParameter("@newPassword", PasswordHelper.Hash(newPassword)),
                         new SqlParameter("@userId", userId)
                     });
 
