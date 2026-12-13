@@ -79,11 +79,11 @@ public class AuthService
     public async Task<(string AccessToken, string RefreshToken)> RefreshTokenAsync(string refreshToken)
     {
         var authUser = await _dbContext.AuthUsers
-            .Include(a => a.User)
-            .FirstOrDefaultAsync(u => u.RefreshToken == refreshToken);
+        .AsTracking()
+        .Include(a => a.User)
+        .FirstOrDefaultAsync(u => u.RefreshToken == refreshToken);
 
-       
-        if (authUser == null || authUser.RefreshTokenExpiryTime <= DateTime.UtcNow)
+        if (authUser == null || authUser.RefreshTokenExpiryTime <= DateTime.UtcNow || authUser.User.IsDeleted)
             return (null, null);
 
         var newAccessToken = GenerateJwtToken(authUser.User);
@@ -131,18 +131,20 @@ public class AuthService
         rng.GetBytes(randomNumber);
         return Convert.ToBase64String(randomNumber);
     }
-    
-    
+
+
     public async Task RevokeRefreshTokenAsync(string email)
     {
         var user = await _dbContext.Users
+            .AsTracking()
             .Include(u => u.AuthUser)
             .FirstOrDefaultAsync(u => u.Email == email);
 
         if (user?.AuthUser == null) return;
 
-        user.AuthUser.RefreshToken = null;
-        user.AuthUser.RefreshTokenExpiryTime = null;
+        // Invalidate by replacing the token with a random value and expiring it (column is not nullable).
+        user.AuthUser.RefreshToken = GenerateRefreshToken();
+        user.AuthUser.RefreshTokenExpiryTime = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
     }
 
