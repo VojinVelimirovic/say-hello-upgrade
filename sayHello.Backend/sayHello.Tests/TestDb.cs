@@ -79,4 +79,33 @@ public class TestDb : IDisposable
         change(user);
         ctx.SaveChanges();
     }
+    public int AddGroup(params int[] memberIds)
+    {
+        using var ctx = CreateContext();
+        var group = new Group { Name = "g" + Guid.NewGuid().ToString("N")[..6], CreatedAt = DateTime.UtcNow };
+        ctx.Groups.Add(group);
+        ctx.SaveChanges();
+        foreach (var id in memberIds)
+            ctx.GroupMembers.Add(new GroupMember { GroupId = group.GroupId, UserId = id });
+        ctx.SaveChanges();
+        return group.GroupId;
+    }
+
+    public void Block(int blockerId, int blockedId)
+    {
+        using var ctx = CreateContext();
+        ctx.BlockedUsers.Add(new BlockedUser
+        {
+            UserId = blockerId,
+            BlockedByUserId = blockedId,
+            DateBlocked = DateTime.UtcNow
+        });
+        ctx.SaveChanges();
+    }
+
+    public int CountMessagesFrom(int senderId)
+    {
+        using var ctx = CreateContext();
+        return ctx.Messages.Count(m => m.SenderId == senderId);
+    }
 }
