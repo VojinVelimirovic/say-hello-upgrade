@@ -65,4 +65,18 @@ public class TestDb : IDisposable
         using var ctx = CreateContext();
         ctx.Database.EnsureDeleted();
     }
+
+    public User GetUserByEmail(string email)
+    {
+        using var ctx = CreateContext();
+        return ctx.Users.Single(u => u.Email == email);
+    }
+
+    public void Modify(int userId, Action<User> change)
+    {
+        using var ctx = CreateContext();
+        var user = ctx.Users.AsTracking().Single(u => u.UserId == userId);
+        change(user);
+        ctx.SaveChanges();
+    }
 }
