@@ -1,0 +1,88 @@
+  Determining projects to restore...
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Mappers\sayHello.Mappers.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-6vhm-j9h7-f9gh [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.DataAccess\sayHello.DataAccess.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-6vhm-j9h7-f9gh [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.api\sayHello.api.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-6vhm-j9h7-f9gh [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Validation\sayHello.Validation.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-6vhm-j9h7-f9gh [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Validation\sayHello.Validation.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-gpwp-5797-mjff [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Mappers\sayHello.Mappers.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-gpwp-5797-mjff [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.api\sayHello.api.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-gpwp-5797-mjff [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Validation\sayHello.Validation.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.DataAccess\sayHello.DataAccess.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-gpwp-5797-mjff [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.api\sayHello.api.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Mappers\sayHello.Mappers.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.DataAccess\sayHello.DataAccess.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.DTOs\sayHello.DTOs.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-6vhm-j9h7-f9gh [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Business\sayHello.Business.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-6vhm-j9h7-f9gh [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.DTOs\sayHello.DTOs.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-gpwp-5797-mjff [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.DTOs\sayHello.DTOs.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Business\sayHello.Business.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-gpwp-5797-mjff [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Business\sayHello.Business.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Entities\sayHello.Entities.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-6vhm-j9h7-f9gh [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Entities\sayHello.Entities.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-gpwp-5797-mjff [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Entities\sayHello.Entities.csproj : warning NU1903: Package 'AutoMapper' 13.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-rvv3-g6hj-g44x [C:\Users\Korisnik\Desktop\say hello\say-hello\sayHello.Backend\sayHello.Backend.sln]
+  All projects are up-to-date for restore.
+
+The following sources were used:
+   https://api.nuget.org/v3/index.json
+   https://api.nuget.org/v3/index.json
+   C:\Program Files\Microsoft SDKs\Azure\.NET SDK\v2.9\packages
+   C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+
+Project `sayHello.DataAccess` has the following vulnerable packages
+   [net8.0]: 
+   Top-level Package      Requested   Resolved   Severity   Advisory URL                                     
+   > AutoMapper           13.0.1      13.0.1     High       https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+                                                 High       https://github.com/advisories/GHSA-gpwp-5797-mjff
+                                                 High       https://github.com/advisories/GHSA-6vhm-j9h7-f9gh
+
+Project `sayHello.Entities` has the following vulnerable packages
+   [net8.0]: 
+   Top-level Package      Requested   Resolved   Severity   Advisory URL                                     
+   > AutoMapper           13.0.1      13.0.1     High       https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+                                                 High       https://github.com/advisories/GHSA-gpwp-5797-mjff
+                                                 High       https://github.com/advisories/GHSA-6vhm-j9h7-f9gh
+
+Project `sayHello.Business` has the following vulnerable packages
+   [net8.0]: 
+   Top-level Package      Requested   Resolved   Severity   Advisory URL                                     
+   > AutoMapper           13.0.1      13.0.1     High       https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+                                                 High       https://github.com/advisories/GHSA-gpwp-5797-mjff
+                                                 High       https://github.com/advisories/GHSA-6vhm-j9h7-f9gh
+
+Project `sayHello.DTOs` has the following vulnerable packages
+   [net8.0]: 
+   Top-level Package      Requested   Resolved   Severity   Advisory URL                                     
+   > AutoMapper           13.0.1      13.0.1     High       https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+                                                 High       https://github.com/advisories/GHSA-gpwp-5797-mjff
+                                                 High       https://github.com/advisories/GHSA-6vhm-j9h7-f9gh
+
+Project `sayHello.Validation` has the following vulnerable packages
+   [net8.0]: 
+   Top-level Package      Requested   Resolved   Severity   Advisory URL                                     
+   > AutoMapper           13.0.1      13.0.1     High       https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+                                                 High       https://github.com/advisories/GHSA-gpwp-5797-mjff
+                                                 High       https://github.com/advisories/GHSA-6vhm-j9h7-f9gh
+
+Project `sayHello.Mappers` has the following vulnerable packages
+   [net8.0]: 
+   Top-level Package      Requested   Resolved   Severity   Advisory URL                                     
+   > AutoMapper           13.0.1      13.0.1     High       https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+                                                 High       https://github.com/advisories/GHSA-gpwp-5797-mjff
+                                                 High       https://github.com/advisories/GHSA-6vhm-j9h7-f9gh
+
+Project `sayHello.api` has the following vulnerable packages
+   [net8.0]: 
+   Top-level Package      Requested   Resolved   Severity   Advisory URL                                     
+   > AutoMapper           13.0.1      13.0.1     High       https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+                                                 High       https://github.com/advisories/GHSA-gpwp-5797-mjff
+                                                 High       https://github.com/advisories/GHSA-6vhm-j9h7-f9gh
+
+Project `sayHello.Tests` has the following vulnerable packages
+   [net8.0]: 
+   Transitive Package                    Resolved   Severity   Advisory URL                                     
+   > AutoMapper                          13.0.1     High       https://github.com/advisories/GHSA-rvv3-g6hj-g44x
+                                                    High       https://github.com/advisories/GHSA-gpwp-5797-mjff
+                                                    High       https://github.com/advisories/GHSA-6vhm-j9h7-f9gh
+   > System.Net.Http                     4.3.0      High       https://github.com/advisories/GHSA-7jgj-8wvc-jh57
+   > System.Text.RegularExpressions      4.3.0      High       https://github.com/advisories/GHSA-cmhx-cq75-c4mj
+
