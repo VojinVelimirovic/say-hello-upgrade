@@ -25,7 +25,7 @@ public class ChatHubTests : IClassFixture<TestDb>
     private ChatHub CreateHub(int currentUserId, out IClientProxy roomProxy, out IGroupManager groups)
     {
         var ctx = _db.CreateContext();
-        var mapper = new MapperConfiguration(c => c.AddProfile<MessageMappingProfile>()).CreateMapper();
+        var mapper = new MapperConfiguration(c => c.AddProfile<MessageMappingProfile>(), NullLoggerFactory.Instance).CreateMapper();
         var messageService = new MessageService(ctx, NullLogger<MessageService>.Instance, mapper, new MessageValidator());
         var hub = new ChatHub(ctx, NullLogger<ChatHub>.Instance, messageService);
 

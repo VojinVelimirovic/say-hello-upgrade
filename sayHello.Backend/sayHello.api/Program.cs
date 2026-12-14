@@ -33,13 +33,7 @@ builder.Services.AddFluentValidation(fv => fv.RegisterValidatorsFromAssemblyCont
 
 
 // Register AutoMapper and Validators
-builder.Services.AddAutoMapper(typeof(UserMappingProfile));
-builder.Services.AddAutoMapper(typeof(MessageMappingProfile));
-builder.Services.AddAutoMapper(typeof(MediaMappingProfile));
-builder.Services.AddAutoMapper(typeof(BlockedUserMappingProfile));
-builder.Services.AddAutoMapper(typeof(ArchivedUserMappingProfile));
-builder.Services.AddAutoMapper(typeof(GroupMappingProfile));
-builder.Services.AddAutoMapper(typeof(GroupMemberMappingProfile));
+builder.Services.AddAutoMapper(cfg => { }, typeof(UserMappingProfile));
 
 
 

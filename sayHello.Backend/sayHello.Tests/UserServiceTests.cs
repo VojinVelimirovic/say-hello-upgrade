@@ -20,7 +20,7 @@ public class UserServiceTests : IClassFixture<TestDb>
     private UserService CreateService()
     {
         var ctx = _db.CreateContext();
-        var mapper = new MapperConfiguration(c => c.AddProfile<UserMappingProfile>()).CreateMapper();
+        var mapper = new MapperConfiguration(c => c.AddProfile<UserMappingProfile>(), NullLoggerFactory.Instance).CreateMapper();
         var validator = new UserValidator(new UniqueValidatorService(ctx));
         return new UserService(ctx, NullLogger<UserService>.Instance, mapper, validator);
     }

@@ -6,6 +6,7 @@ using sayHello.Business.Services;
 using sayHello.DTOs.Authentication;
 using sayHello.Mappers;
 using Xunit;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace sayHello.Tests;
 
@@ -26,7 +27,7 @@ public class AuthServiceTests : IClassFixture<TestDb>
             AccessTokenLifetimeMinutes = 15,
             RefreshTokenLifetimeDays = 7
         };
-        var mapper = new MapperConfiguration(c => c.AddProfile<UserMappingProfile>()).CreateMapper();
+        var mapper = new MapperConfiguration(c => c.AddProfile<UserMappingProfile>(), NullLoggerFactory.Instance).CreateMapper();
         return new AuthService(jwt, _db.CreateContext(), mapper);
     }
 
