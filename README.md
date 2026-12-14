@@ -1,190 +1,95 @@
-# Real-Time Chat Application
+# Say-Hello (upgraded fork)
 
-## Overview
-The **Real-Time Chat Application** is a cutting-edge, desktop-style web application designed to provide seamless and secure communication. Powered by a robust **.NET 8** backend and a **React Vite** frontend, the application leverages modern technologies to deliver a fast, reliable, and feature-rich user experience.  
-This application supports real-time messaging for private and group conversations, enhanced by advanced features such as email-based authentication, user management, and instant notifications.
+A real-time chat application: ASP.NET Core 8 + EF Core + SignalR backend, React 18 (Vite) frontend.
 
----
+**Original project and author:** [YasminMuntaserN/say-hello](https://github.com/YasminMuntaserN/say-hello) (GitHub user YasminMuntaserN). The original has no license file; this fork was made for a university course on software maintenance and quality, and is not intended for commercial use.
 
-## Key Features
+This fork keeps the original idea and UI and focuses on fixing bugs, security problems and maintainability. A full description of what was changed and how it was checked is in the upgrade documentation (`docs/`, see also the audit reports there).
 
-### **Authentication and Account Management**
-- **Email-Based Registration:**
-  - Users register with their email, verify their accounts through a secure email link, and gain full access to the application.
-- **Password Recovery:**
-  - Includes a "Forgot Password" feature that sends a secure email link for resetting passwords.
-- **User Profile Management:**
-  - Edit profile details and update passwords.
-  - Block or archive other users for better organization.
+## What changed compared to the original
 
-### **Real-Time Messaging**
-- **Private Chats:**
-  - Instantaneous one-on-one communication with real-time updates.
-- **Group Chats:**
-  - Dynamic group messaging where all participants receive messages instantly.
+- Fixed the chat list error, unread message counts, and the blocked-user banner; layout works with the browser console open.
+- Real email confirmation and token-based password reset (the original had no working confirmation endpoint).
+- Passwords are hashed with BCrypt (existing plain-text passwords are upgraded on the next successful login). Reset tokens are stored only as hashes.
+- Refresh tokens are single-use and rotated; logout revokes them. Soft-deleted users can no longer log in.
+- SignalR hub requires authentication, and messages are delivered only to the intended users.
+- Users can only update or delete their own account.
+- JWT signing key is no longer stored in the repository.
+- Vulnerable dependencies updated (npm: 26 findings to 0; NuGet: AutoMapper 13 to 15, 0 vulnerable packages).
+- 42 automated tests (xUnit) for password handling, authentication, user service and the chat hub.
 
-### **Search and Interaction**
-- **User Search:**
-  - Find other users by name or email to initiate chats.
-- **Interactive Features:**
-  - Create groups for collaboration.
-  - Block or archive chats for streamlined user experience.
+Known limitations are listed in the documentation (for example: no rate limiting, real SMTP delivery not tested).
 
-## Security Features
-<div>
- <img src="https://imgur.com/kr7jzoF.jpg" alt="Security" />
-</div>
+## Tech stack
 
-### **Authentication System**
-- **JWT-Based Authentication:**
-  - Secure access tokens with configurable expiration
-  - Refresh token mechanism for seamless session management
-  - Protection against token theft and replay attacks
+- **Backend:** ASP.NET Core 8, Entity Framework Core, SQL Server (LocalDB for development), SignalR, FluentValidation, AutoMapper, BCrypt.Net-Next
+- **Frontend:** React 18, Vite, Tailwind CSS, TanStack Query, React Router, React Hook Form, React Hot Toast, SignalR client
+- **Tests:** xUnit, NSubstitute (require SQL Server LocalDB)
 
-### **Authorization Framework**
-- **Role-Based Access Control (RBAC):**
-  - Predefined roles: Admin, GroupMember, User
-  - Each role has specific permissions and access levels
-  - Hierarchical permission structure
+Authorization is permission-based: the role stored on the user (e.g. Admin, User) is mapped to a set of permissions that are put into the JWT and checked on each endpoint.
 
-- **Permission System:**
-  - **Admin Permissions:**
-    - Full system access
-    - User management
-    - Group management
-    - Message management
-    - System configuration
-  
-  - **GroupMember Permissions:**
-    - Send messages
-    - Manage group members
-    - Block users
-    - Archive chats
-    - View chat history
-  
-  - **User Permissions:**
-    - Basic messaging
-    - Profile management
-    - Chat archiving
-    - User blocking
+## Getting started
 
-### **Security Measures**
-- **Token Management:**
-  - Access tokens expire after 15 minutes
-  - Refresh tokens valid for 7 days
-  - Automatic token refresh mechanism
-  - Secure token storage and transmission
+### Prerequisites
 
-- **Session Security:**
-  - Automatic session termination on inactivity
-  - Concurrent session handling
-  - Secure session state management
+.NET 8 SDK, Node.js (LTS), SQL Server LocalDB (installed with Visual Studio), and the EF Core CLI (`dotnet tool install --global dotnet-ef`).
 
-- **API Security:**
-  - Protected endpoints with JWT authentication
-  - CORS policy implementation
-  - Rate limiting for API calls
-  - Request validation and sanitization
----
+### 1. Configure secrets (required)
 
-## Technical Architecture
+Secrets are **not** stored in the repository. The backend refuses to start without a JWT signing key.
 
-### **Backend**
-- **Framework:** ASP.NET Core 8
-- - **Authentication & Authorization:**
-  - **JWT (JSON Web Tokens):** Secure token-based authentication
-  - **Refresh Token System:** Enhanced security with token rotation
-  - **Role-Based Access Control:** Granular permissions management
-  - **Permission-Based Authorization:** Fine-grained access control
-- **Database:** SQL Server, managed with Entity Framework Core
-- **Real-Time Communication:** 
-  - Implemented using SignalR for two-way communication between server and clients.
-- **Validation and Mapping:**  
-  - **FluentValidation:** Ensures robust data validation for DTOs.  
-  - **Mapster:** Simplifies mapping between DTOs and entities.
-- **Email Services:**  
-  - Built-in email functionality for account verification and password recovery.
+From the `sayHello.Backend/sayHello.api` folder, generate a random key and store it in user secrets:
 
-### **Frontend**
-- **Framework:** React with Vite for fast builds and optimized performance.
-- **Styling:** Tailwind CSS for sleek and modern UI.
-- **Libraries and Tools:**  
-  - **React Query:** Efficient state management and seamless data fetching.  
-  - **React Router:** Handles navigation and routing between pages.  
-  - **React Hook Form:** Simplifies form validation and data handling.  
-  - **React Hot Toast:** Displays elegant toast notifications.  
-  - **SignalR Client:** Connects the React application to the backend for real-time updates.
+```
+# PowerShell
+$b = New-Object byte[] 48; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
 
----
+dotnet user-secrets set "Jwt:SignKey" "<paste the generated value>"
+```
 
-## How SignalR Powers Real-Time Features
-**The SignalR library plays a critical role in enabling real-time communication for the chat application:**
- - **Persistent Connection:**
-   -  SignalR establishes a continuous connection between the server and clients, ensuring real-time delivery of messages.
- - **Message Flow:**
-   - When a user sends a message, it is transmitted to the SignalR Hub on the server.
-   - The hub processes the message and instantly broadcasts it to the intended recipient(s).
-   - All participants, whether in private or group chats, receive the message in real time.
-- **Group Chat Synchronization:**
-   - SignalR manages group communication, ensuring every group member receives messages simultaneously, maintaining consistent state across all devices.
+(On Linux/macOS: `openssl rand -base64 48`.) Every developer should generate their own key. Never commit it.
 
-**By utilizing WebSockets, SignalR guarantees efficient and seamless communication, even under varying network conditions.**
+**Optional - sending real emails.** The `Email` and `Password` values in `appsettings.json` are intentionally empty. To send real emails, set them in user secrets (use a dedicated account and an app password, never your main account):
 
-## Project Workflow
+```
+dotnet user-secrets set "Email" "<sender address>"
+dotnet user-secrets set "Password" "<app password>"
+```
 
-### **Registration and Verification**
-- A user creates an account, triggering a verification email with a secure link.
-     <div align="center">
-    <img src="https://imgur.com/9Jf00pS.jpg" alt="Registration Verification" />
-  </div>
-    <div align="center">
-    <img src="https://imgur.com/1xCNxeb.jpg" alt="Registration Verification" />
-  </div>
-  <div align="center">
-    <img src="https://imgur.com/0SSEdVW.jpg" alt="Registration Verification" />
-  </div>
+If SMTP is not configured, the backend prints the confirmation / reset link in its console (`[DEV] SMTP not configured. Link for ...`) so the flows can still be used in development.
 
-- Upon verification, the user gains access to their dashboard.  
-  <div align="center">
-    <img src="https://imgur.com/A1PQswv.jpg" alt="User Dashboard" />
-  </div>
+### 2. Create the database
 
----
+From the `sayHello.Backend` folder, apply the migrations (the connection string is in `appsettings.json`):
 
-### **Real-Time Chat**
-- Users can search for other registered users and initiate chats.  
-  <div align="center">
-    <img src="https://imgur.com/6VNtS7f.jpg" alt="Search Users" />
-    <img src="https://imgur.com/hnE6xuA.jpg" alt="Chat Example" />
-  </div>
+```
+dotnet ef database update --project sayHello.DataAccess --startup-project sayHello.api
+```
 
-- Group creation enables collaborative conversations in real time.  
-  <div align="center">
-    <img src="https://imgur.com/8rTmw3y.jpg" alt="Group Creation" />
-    <img src="https://imgur.com/rDZ7OAt.jpg" alt="Group Chat Example" />
-  </div>
+### 3. Run the backend
 
----
+```
+cd sayHello.Backend/sayHello.api
+dotnet run
+```
 
-### **Message Delivery**
-- All messages are stored in the SQL Server database for retrieval and archival.
-- SignalR ensures instantaneous delivery and updates for all connected users.
+Runs on `https://localhost:7201`.
 
----
+### 4. Run the frontend
 
-### **Account Management**
-- Users can block or archive conversations.
-- Profiles can be edited to update information or reset passwords.  
-  <div align="center">
-    <img src="https://imgur.com/dt7Qxt6.jpg" alt="Edit Profile" />
-    <div align="center">
-    <img src="https://imgur.com/hjlPpAx.jpg" alt="Registration Verification" />
-  </div>
-    <div align="center">
-    <img src="https://imgur.com/W085fPA.jpg" alt="Registration Verification" />
-  </div>
-    <img src="https://imgur.com/NEzABbg.jpg" alt="Reset Password" />
-  </div>
+```
+cd sayHello.Frontend
+npm install
+npm run dev
+```
 
-##  Live Demo
-<a href="https://youtu.be/WRg_YS79C2s" alt="demo">🔗click me 😊!</a>
+Runs on `http://localhost:5174` (the port is fixed and allowed by the backend CORS policy).
+
+### 5. Run the tests
+
+```
+cd sayHello.Backend
+dotnet test sayHello.Tests
+```
+
+Each test run creates and deletes its own temporary LocalDB database; your development database is not touched.
